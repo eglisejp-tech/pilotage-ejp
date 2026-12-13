@@ -299,7 +299,7 @@ describe('VueComptes (écran 13)', () => {
 
   it('aperçu : « Intégration » corrigé change la ligne ; un nom déjà pris est refusé, casse ignorée', async () => {
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/apercu/comptes?profil=admin_plateforme']}>
         <ApercuComptes />
       </MemoryRouter>,
     )
