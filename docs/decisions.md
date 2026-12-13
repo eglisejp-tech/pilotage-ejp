@@ -1806,3 +1806,22 @@ La personne responsable a décidé par écrit, le 7 octobre 2026, que le berger 
 - **Gestes de la personne** : outils (G1, Claude peut lancer l'installation après relecture), paire de clés sur sa machine et clé privée au coffre (G2, G3), clé publique donnée à Claude (G4), restauration d'essai après le premier export (G5), copie hebdomadaire sur le Drive (G6).
 - **Statut** : Décidé par la personne responsable le 26 octobre 2026
 - **BRIEF** : section 8 (sécurité, sauvegardes) ; `docs/exploitation.md` (1, 4.1, 4.2, 7.3 bis, 9.2, 9.3, 12, 16, 17, 18) ; `docs/conformite/registre-traitements.md`
+
+### T80. Corriger le nom d'un ministère (complète T74)
+
+- **Date** : 13 décembre 2026 (demande d'un membre du conseil, relayée par la personne responsable)
+- **Sujet** : un ministère s'affiche « Intégrations » en production, il devrait se nommer « Intégration ». Le nom d'un ministère se saisit à sa création (écran 13) et ne se corrigeait plus ensuite : il aurait fallu une requête sur la base de production, que personne ne fait à la main.
+- **Décision** :
+  1. **EJP Tech corrige le nom d'un ministère depuis l'écran 13**, par `corriger_nom_ministere(p_ministere_id, p_nom)` : fonction `public` en `security invoker` devant `private.corriger_nom_ministere` en `security definer`, `private.exige_aal2()` d'abord, EJP Tech seul (`private.peut_configurer()`), GRANT explicites, rien pour `anon`. La correction en production se fait dans l'outil, par la personne, une fois la fonction en ligne : aucune écriture directe sur la base.
+  2. **Les contrôles de la création** : nom sans ses espaces de bord, de 1 à 50 caractères, unique sans tenir compte de la casse, sous le verrou des comptes. Une correction de casse seule est acceptée ; le même nom n'écrit rien.
+  3. **Rien ne dépend du nom** : saisies, indicateurs, points, sessions et comptes tiennent à l'identifiant du ministère ; la liste des prévus est liée par `private.ministere_modele` (T72), le nom ne sert qu'à la suggestion ; FIJ et Coordination se reconnaissent à leur `code`. Le libellé des comptes du ministère (« Ministère » suivi du nom) suit le nouveau nom.
+  4. **Une ligne de journal** `ministere_nom_corrige`, « A corrigé le nom d'un ministère », détail `{"avant", "apres"}`. Elle se lit comme les autres lignes de comptes (ministère concerné, berger, conseil, administration de l'église, EJP Tech).
+  5. **Pas d'Edge Function** : le nom n'est pas dans Auth, une fonction de la base suffit (modèle de `choisir_modele_prevus`, T72). La mise en ligne ne demande que la migration `20261213001916_nom_ministere.sql`, avant le site.
+- **Proposé, à valider** :
+  - FIJ et Coordination (liste de référence) gardent leur nom : la fonction refuse, le lien n'apparaît pas.
+  - Un ministère désactivé se corrige aussi.
+  - Le journal garde l'ancien et le nouveau nom : le nom d'un ministère n'est pas un texte libre, il s'affiche déjà partout.
+  - Les autres écrans lisent le nouveau nom à leur prochain chargement (pas de mise à jour en direct).
+  - Textes nouveaux : lien « Corriger le nom » ; panneau « Corriger le nom de Social » ; « Nom actuel : Social » ; champ « Nouveau nom du ministère » ; « Le nom change partout. Les saisies, les indicateurs et les comptes restent. » ; bouton « Enregistrer le nom », « Correction en cours » ; « Saisissez un nom différent du nom actuel. » ; « Un ministère porte déjà ce nom. Choisissez un autre nom. » ; « Donnez un nom de 50 caractères au plus. » ; « Ce ministère fait partie de la liste de référence : son nom ne se corrige pas ici. » ; « Ce ministère est introuvable. Rechargez la page. » ; réussite « Nom corrigé : Action sociale. » ; journal « A corrigé le nom d'un ministère », « Intégration, ancien nom : Intégrations » ; incident « Corriger le nom d'un ministère ».
+- **Statut** : Décidé par la personne responsable le 13 décembre 2026 (le principe) ; textes et points ci-dessus : Proposé
+- **BRIEF** : section 6 (journal, « Nom d'un ministère corrigé »), section 7 (matrice), section 9 (écran 13) ; `docs/reference/maquettes/LISEZMOI.md` (13, « Corriger le nom »)

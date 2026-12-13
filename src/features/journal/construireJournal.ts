@@ -442,6 +442,11 @@ function detailParAction(ligne: LigneJournal, contexte: ContexteJournal): Segmen
     case 'compte_cree':
     case 'adresse_corrigee':
       return objet(ligne)
+    case 'ministere_nom_corrige': {
+      // T80 : le nom en vigueur du ministère, puis le nom d'avant, gardé par la ligne.
+      const avant = texteDe(detail, 'avant')
+      return avecSuite(objet(ligne), avant === null ? null : `ancien nom : ${avant}`)
+    }
     case 'ministere_supprime': {
       // T74 : le nom gardé par la ligne, et ce qui est parti avec le ministère (jamais d'adresse) ;
       // T75 : les sessions dont il est sorti (leur complétude passée ne le compte plus).

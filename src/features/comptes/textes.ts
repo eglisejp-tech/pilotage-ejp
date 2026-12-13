@@ -74,6 +74,8 @@ export const TEXTES_COMPTES = {
   reactiver: 'Réactiver',
   // T74 (Proposé)
   corrigerAdresse: "Corriger l'adresse",
+  // T80 (Proposé)
+  corrigerNom: 'Corriger le nom',
   supprimer: 'Supprimer',
   annuler: 'Annuler',
   /**
@@ -87,6 +89,7 @@ export const TEXTES_COMPTES = {
     desactiver: 'Désactivation en cours',
     reactiver: 'Réactivation en cours',
     corriger: 'Correction en cours',
+    renommer: 'Correction en cours',
     supprimer: 'Suppression en cours',
   },
   /** À la place des boutons, sur la ligne du compte connecté (T60, Proposé). */
@@ -125,6 +128,17 @@ export const TEXTES_COMPTES = {
   boutonReactiverMinistere: 'Réactiver le ministère',
   boutonReactiverCompte: 'Réactiver le compte',
   boutonReactiverEtInviter: "Réactiver et envoyer l'invitation",
+
+  // Correction du nom d'un ministère (T80, Proposé)
+  panneauNom: (nom: string) => `Corriger le nom de ${nom}`,
+  nomActuel: (nom: string) => `Nom actuel : ${nom}`,
+  champNouveauNom: 'Nouveau nom du ministère',
+  /** Sous le champ : ce que la correction change, et ce qu'elle garde. */
+  indicationNom: 'Le nom change partout. Les saisies, les indicateurs et les comptes restent.',
+  nomIdentique: 'Saisissez un nom différent du nom actuel.',
+  boutonNom: 'Enregistrer le nom',
+  /** Le ministère a disparu ou le compte n'est plus EJP Tech (refus d'accès de la base). */
+  nomIntrouvable: 'Ce ministère est introuvable. Rechargez la page.',
 
   // Section repliée des désactivés (T74, Proposé) : « 2 ministères désactivés », et le bouton
   // « Afficher les 2 ministères désactivés » (« Afficher le compte désactivé » pour un seul).
@@ -214,6 +228,8 @@ export const REUSSITES_COMPTES = {
   reactiveEtInvite: (nom: string, email: string) =>
     `${nom} réactivé. Invitation envoyée à ${email}.`,
   supprime: (nom: string) => `${nom} supprimé.`,
+  // T80 (Proposé)
+  nomCorrige: (nom: string) => `Nom corrigé : ${nom}.`,
 } as const
 
 /**

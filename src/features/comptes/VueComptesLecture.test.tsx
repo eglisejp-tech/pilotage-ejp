@@ -31,6 +31,7 @@ function afficherEnLecture(etat: EtatBloc<DonneesComptes>) {
     reactiver: vi.fn(() => Promise.resolve()),
     refaireActivation: vi.fn(() => Promise.resolve()),
     corriger: vi.fn(() => Promise.resolve()),
+    renommer: vi.fn(() => Promise.resolve()),
     supprimer: vi.fn(() => Promise.resolve()),
     lireSuppression: vi.fn(() => Promise.resolve({ raisons: [], sessions: 0 })),
   } satisfies ActionsComptes

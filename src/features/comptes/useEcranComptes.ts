@@ -222,6 +222,13 @@ export function useEcranComptes(actions: ActionsComptes) {
       supprimer(ligne)
       return
     }
+    if (action === 'renommer') {
+      // Le nom est celui du ministère, qu'il ait un compte ou non (T80).
+      if (ligne.ministereId !== null) {
+        ouvrirPanneau({ genre: 'nom', ministereId: ligne.ministereId, nom: ligne.nom })
+      }
+      return
+    }
     if (userId === null) return
     const compteVise = { userId, nom: ligne.nom, libelle, email: ligne.email, ministere }
     switch (action) {

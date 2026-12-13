@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { FormulaireAdresse } from '@/features/comptes/FormulaireAdresse'
 import { FormulaireCorrectionAdresse } from '@/features/comptes/FormulaireCorrectionAdresse'
+import { FormulaireNomMinistere } from '@/features/comptes/FormulaireNomMinistere'
 import { FormulaireNouveauMinistere } from '@/features/comptes/FormulaireNouveauMinistere'
 import { REUSSITES_COMPTES, TEXTES_COMPTES } from '@/features/comptes/textes'
 import type { ActionsComptes } from '@/features/comptes/types'
@@ -26,10 +27,12 @@ export type PanneauOuvert =
   | { genre: 'admin_plateforme'; nomAffiche: string }
   | ({ genre: 'corriger' } & CompteVise)
   | ({ genre: 'reactiver' } & CompteVise)
+  /** T80 : le nom d'un ministère, avec ou sans compte. */
+  | { genre: 'nom'; ministereId: string; nom: string }
 
 interface Props {
   panneau: PanneauOuvert
-  actions: Pick<ActionsComptes, 'creer' | 'corriger' | 'reactiver'>
+  actions: Pick<ActionsComptes, 'creer' | 'corriger' | 'reactiver' | 'renommer'>
   /** Action réussie : le panneau se ferme et la page affiche ce message. */
   onCree: (message: string) => void
   onFermer: () => void
@@ -51,6 +54,8 @@ function titreDu(panneau: PanneauOuvert): string {
       return TEXTES_COMPTES.panneauCorrection(panneau.nom)
     case 'reactiver':
       return TEXTES_COMPTES.panneauReactivation(panneau.nom)
+    case 'nom':
+      return TEXTES_COMPTES.panneauNom(panneau.nom)
   }
 }
 
@@ -58,7 +63,7 @@ function titreDu(panneau: PanneauOuvert): string {
  * Panneaux de l'écran 13, dérivés de la colonne « Déclarer une session » de 14 : page entière
  * sous 600 px, panneau de 460 px au-delà (`PanneauSaisie`). Sous le titre, le formulaire : son
  * bouton dit ce qui se passe (« Créer et envoyer l'invitation », T66 t276 ; « Corriger et
- * envoyer l'invitation », T74). La réactivation d'un compte jamais activé passe par un panneau
+ * envoyer l'invitation », T74 ; « Enregistrer le nom », T80). La réactivation d'un compte jamais activé passe par un panneau
  * qui corrige l'adresse au passage : correction d'abord si l'adresse change (compte encore
  * désactivé), puis réactivation ; après une correction réussie, un nouvel essai ne refait que la
  * réactivation.
@@ -112,6 +117,17 @@ export function PanneauCompte({ panneau, actions, onCree, onFermer }: Props) {
                   ? REUSSITES_COMPTES.reactiveEtInvite(panneau.libelle, email)
                   : REUSSITES_COMPTES.reactive(panneau.libelle),
               )
+            }}
+          />
+        )
+      case 'nom':
+        return (
+          <FormulaireNomMinistere
+            nomActuel={panneau.nom}
+            onAnnuler={onFermer}
+            envoyer={async (nom) => {
+              await actions.renommer(panneau.ministereId, nom)
+              onCree(REUSSITES_COMPTES.nomCorrige(nom))
             }}
           />
         )

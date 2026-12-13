@@ -34,6 +34,7 @@ function actionsFausses(): {
     reactiver: vi.fn(() => Promise.resolve()),
     refaireActivation: vi.fn(() => Promise.resolve()),
     corriger: vi.fn(() => Promise.resolve()),
+    renommer: vi.fn(() => Promise.resolve()),
     supprimer: vi.fn(() => Promise.resolve()),
     lireSuppression: vi.fn(() => Promise.resolve({ raisons: [], sessions: 0 })),
   }
@@ -238,6 +239,88 @@ describe('VueComptes (écran 13)', () => {
     // Jamais sur une personne.
     expect(screen.queryByRole('button', { name: 'Supprimer Berger' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Supprimer Conseil, compte 1' })).toBeNull()
+  })
+
+  it('« Corriger le nom » (T80) : sur chaque ministère sauf ceux de la liste de référence, jamais sur une personne', async () => {
+    afficher(donnees())
+    await afficherDesactives()
+    for (const nom of ['Communication', 'Intégration', 'Social', 'Merch', 'EJP TECH']) {
+      expect(bouton(`Corriger le nom ${nom}`)).toBeInTheDocument()
+    }
+    for (const nom of ['Coordination', 'FIJ', 'Berger', 'Conseil, compte 1']) {
+      expect(screen.queryByRole('button', { name: `Corriger le nom ${nom}` })).toBeNull()
+    }
+  })
+
+  it('« Corriger le nom » : nom actuel, refus d’un nom identique ou vide, puis l’appel et la réussite', async () => {
+    const actions = afficher(donnees())
+    await userEvent.click(bouton('Corriger le nom Social'))
+    expect(screen.getByRole('heading', { name: 'Corriger le nom de Social' })).toBeInTheDocument()
+    expect(screen.getByText('Nom actuel : Social')).toBeInTheDocument()
+    const champ = screen.getByRole('textbox', { name: 'Nouveau nom du ministère' })
+    expect(champ).toHaveValue('Social')
+    await userEvent.click(bouton('Enregistrer le nom'))
+    expect(champ).toHaveAccessibleDescription(
+      expect.stringContaining('Saisissez un nom différent du nom actuel.'),
+    )
+    await userEvent.clear(champ)
+    await userEvent.click(bouton('Enregistrer le nom'))
+    expect(actions.renommer).not.toHaveBeenCalled()
+    await userEvent.type(champ, ' Action sociale ')
+    await userEvent.click(bouton('Enregistrer le nom'))
+    expect(actions.renommer).toHaveBeenCalledWith(
+      '10000000-0000-4000-8000-000000000005',
+      'Action sociale',
+    )
+    expect(await screen.findByText('Nom corrigé : Action sociale.')).toBeInTheDocument()
+  })
+
+  it('« Corriger le nom » : un nom déjà pris se dit sous le champ, la saisie reste', async () => {
+    const actions = actionsFausses()
+    actions.renommer.mockRejectedValue({
+      code: 'P0001',
+      message: 'Un ministère porte déjà ce nom.',
+      details: null,
+      hint: null,
+    })
+    afficher(donnees(), actions)
+    await userEvent.click(bouton('Corriger le nom Social'))
+    const champ = screen.getByRole('textbox', { name: 'Nouveau nom du ministère' })
+    await userEvent.clear(champ)
+    await userEvent.type(champ, 'Jeunesse')
+    await userEvent.click(bouton('Enregistrer le nom'))
+    await waitFor(() =>
+      expect(champ).toHaveAccessibleDescription(
+        expect.stringContaining('Un ministère porte déjà ce nom. Choisissez un autre nom.'),
+      ),
+    )
+    expect(champ).toHaveValue('Jeunesse')
+  })
+
+  it('aperçu : « Intégration » corrigé change la ligne ; un nom déjà pris est refusé, casse ignorée', async () => {
+    render(
+      <MemoryRouter>
+        <ApercuComptes />
+      </MemoryRouter>,
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Corriger le nom Intégration' }),
+    )
+    const champ = screen.getByRole('textbox', { name: 'Nouveau nom du ministère' })
+    await userEvent.clear(champ)
+    await userEvent.type(champ, 'jeunesse')
+    await userEvent.click(bouton('Enregistrer le nom'))
+    await waitFor(() =>
+      expect(champ).toHaveAccessibleDescription(
+        expect.stringContaining('Un ministère porte déjà ce nom. Choisissez un autre nom.'),
+      ),
+    )
+    await userEvent.clear(champ)
+    await userEvent.type(champ, 'Accueil')
+    await userEvent.click(bouton('Enregistrer le nom'))
+    expect(await screen.findByText('Nom corrigé : Accueil.')).toBeInTheDocument()
+    expect(bouton('Corriger le nom Accueil')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Corriger le nom Intégration' })).toBeNull()
   })
 
   it('« Corriger l’adresse » : adresse actuelle, refus d’une adresse identique, puis l’appel', async () => {

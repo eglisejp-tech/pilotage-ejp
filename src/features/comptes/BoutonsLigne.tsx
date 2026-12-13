@@ -1,6 +1,10 @@
 import { LibelleEnvoi } from '@/components/etats/LibelleEnvoi'
 import { Bouton } from '@/components/ui/Bouton'
-import { actionsDeLaLigne, LIBELLES_ACTIONS } from '@/features/comptes/actionsLigne'
+import {
+  ACTIONS_EN_LIEN,
+  actionsDeLaLigne,
+  LIBELLES_ACTIONS,
+} from '@/features/comptes/actionsLigne'
 import type { ActionLigne } from '@/features/comptes/actionsLigne'
 import { TEXTES_COMPTES } from '@/features/comptes/textes'
 import type { LigneCompte } from '@/features/comptes/types'
@@ -28,10 +32,11 @@ interface Props {
  * compte au texte visible (« Désactiver Communication ») : la liste des boutons reste claire au
  * lecteur d'écran.
  * Pendant un envoi, le bouton reste dans l'ordre du clavier (`aria-disabled`).
- * « Supprimer » (T75), sur chaque ministère, est un lien (variante `lien` du Bouton commun) : la
- * suppression est rare, une seule action par ligne attire l'œil (T69, proposition 12). Dans le
- * tableau, il reste avec le bouton qui le précède (les deux passent ensemble à la ligne) : il
- * n'est jamais seul sur une ligne. Au téléphone, il vient sous les boutons, qui ont chacun la leur.
+ * « Corriger le nom » (T80) et « Supprimer » (T75), sur chaque ministère, sont des liens (variante
+ * `lien` du Bouton commun) : ces gestes sont rares, une seule action par ligne attire l'œil (T69,
+ * proposition 12). Dans le tableau, ils restent avec le bouton qui les précède (ils passent
+ * ensemble à la ligne) : un lien n'est jamais seul sur une ligne. Au téléphone, ils viennent sous
+ * les boutons, qui ont chacun la leur.
  */
 export function BoutonsLigne({ ligne, onAction, enCours, pleineLargeur = false, moi }: Props) {
   if (moi != null && ligne.userId === moi) {
@@ -44,7 +49,7 @@ export function BoutonsLigne({ ligne, onAction, enCours, pleineLargeur = false, 
   }
   const actions = actionsDeLaLigne(ligne)
   const bouton = (action: ActionLigne) => {
-    const lien = action === 'supprimer'
+    const lien = ACTIONS_EN_LIEN.has(action)
     return (
       <Bouton
         key={action}
@@ -66,14 +71,17 @@ export function BoutonsLigne({ ligne, onAction, enCours, pleineLargeur = false, 
       </Bouton>
     )
   }
-  // Dans le tableau, « Supprimer » et le bouton qui le précède forment un bloc insécable.
-  const groupe = !pleineLargeur && actions.length >= 2 && actions.at(-1) === 'supprimer'
-  const seuls = groupe ? actions.slice(0, -2) : actions
+  // Dans le tableau, les liens de fin de ligne et le bouton qui les précède forment un bloc
+  // insécable.
+  const liens = actions.filter((action) => ACTIONS_EN_LIEN.has(action)).length
+  const groupe = !pleineLargeur && liens > 0 && actions.length > liens
+  const bloc = liens + 1
+  const seuls = groupe ? actions.slice(0, -bloc) : actions
   return (
     <div className={cn('flex gap-2', pleineLargeur ? 'flex-col' : 'flex-wrap justify-end')}>
       {seuls.map(bouton)}
       {groupe ? (
-        <span className="inline-flex items-center gap-2">{actions.slice(-2).map(bouton)}</span>
+        <span className="inline-flex items-center gap-2">{actions.slice(-bloc).map(bouton)}</span>
       ) : null}
     </div>
   )

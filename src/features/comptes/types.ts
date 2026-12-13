@@ -70,6 +70,8 @@ export interface ActionsComptes {
   refaireActivation: (userId: string) => Promise<void>
   /** T74 : nouvelle adresse d'un compte jamais activé, qui reçoit l'invitation. */
   corriger: (userId: string, email: string) => Promise<void>
+  /** T80 : corrige le nom d'un ministère ; ses saisies, ses indicateurs et ses comptes restent. */
+  renommer: (ministereId: string, nom: string) => Promise<void>
   /** T74 : supprime un ministère vide, son compte et ses indicateurs. */
   supprimer: (ministereId: string) => Promise<void>
   /** T75 : relit les raisons d'un ministère, après un refus de la suppression. */

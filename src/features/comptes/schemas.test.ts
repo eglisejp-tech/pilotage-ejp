@@ -6,6 +6,7 @@ import {
 import {
   demandeDeCreation,
   schemaAdresse,
+  schemaNom,
   schemaNouveauMinistere,
 } from '@/features/comptes/schemas'
 
@@ -66,6 +67,25 @@ describe('panneau « Ajouter un ministère » (schéma de creer-compte)', () => 
     expect(schemaAdresse.parse({ email: 'EJPTech1+ministere@exemple.test' })).toEqual({
       email: 'ejptech1+ministere@exemple.test',
     })
+  })
+})
+
+describe('panneau « Corriger le nom » (T80 : le nom de la création, différent du nom actuel)', () => {
+  it('accepte un nom différent, sans ses espaces de bord ; une correction de casse aussi', () => {
+    expect(schemaNom('Intégrations').parse({ nom: ' Intégration ' })).toEqual({
+      nom: 'Intégration',
+    })
+    expect(schemaNom('integration').safeParse({ nom: 'Intégration' }).success).toBe(true)
+    expect(schemaNom('intégration').safeParse({ nom: 'Intégration' }).success).toBe(true)
+  })
+
+  it('refuse le nom actuel, un nom vide et un nom de plus de 50 caractères', () => {
+    expect(messages(schemaNom('Social').safeParse({ nom: ' Social ' }))).toEqual([
+      'Saisissez un nom différent du nom actuel.',
+    ])
+    expect(schemaNom('Social').safeParse({ nom: '   ' }).success).toBe(false)
+    expect(schemaNom('Social').safeParse({ nom: 'a'.repeat(51) }).success).toBe(false)
+    expect(schemaNom('Social').safeParse({ nom: 'a'.repeat(50) }).success).toBe(true)
   })
 })
 

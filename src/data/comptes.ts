@@ -1,6 +1,7 @@
 // Ministères et comptes (écran 13, lot L1) : lectures de l'administration de l'église et d'EJP
 // Tech, puis appels des sept Edge Functions de comptes, par EJP Tech seul (T60 et T74 ; BRIEF,
-// section 8, « Les Edge Functions »). Une fonction par requête. Les lectures passent par la RLS :
+// section 8, « Les Edge Functions »), et de la fonction `corriger_nom_ministere` de la base (T80,
+// EJP Tech seul). Une fonction par requête. Les lectures passent par la RLS :
 // `v_etat_comptes` ne rend des lignes qu'à l'administration et à EJP Tech, en aal2 ;
 // `v_comptes_jamais_actives` (T74), qu'à EJP Tech ; la fonction `raisons_suppression_ministere`
 // (T75) refuse tout autre profil qu'EJP Tech. Les
@@ -11,6 +12,7 @@
 // réponse (`{ erreur: '<code>' }`) devient une phrase en français.
 
 import { FunctionsHttpError } from '@supabase/supabase-js'
+import { z } from 'zod'
 import type { CodeErreur } from '../../supabase/functions/_shared/http.ts'
 import {
   schemaCibleCompte,
@@ -26,6 +28,18 @@ import type { LigneRaisonSuppression, LigneVue } from '@/lib/base'
 import { supabase } from '@/lib/supabase'
 
 export type LigneEtatCompte = LigneVue<'v_etat_comptes'>
+
+const [optionMinistere] = schemaCreerCompte.options
+const [, nouveauMinistere] = optionMinistere.shape.ministere.options
+
+/**
+ * Demande de `corriger_nom_ministere` (T80) : le ministère par son identifiant, et son nom lu
+ * comme à la création (`creer-compte` : sans espaces de bord, 1 à 50 caractères).
+ */
+export const schemaCorrigerNom = z.strictObject({
+  ministere_id: schemaCibleMinistere.shape.ministere_id,
+  nom: nouveauMinistere.shape.nom,
+})
 
 /** Les sept Edge Functions de comptes. */
 export type FonctionCompte =
@@ -272,6 +286,24 @@ export async function reinitialiserDoubleAuthentification(userId: string): Promi
  */
 export async function corrigerAdresse(userId: string, email: string): Promise<void> {
   await appelerFonction('corriger-adresse', schemaCorrigerAdresse.parse({ user_id: userId, email }))
+}
+
+/**
+ * Corrige le nom d'un ministère (T80) par la fonction `corriger_nom_ministere` de la base, sans
+ * Edge Function : le nom n'est pas dans Auth. Le ministère et le nom se valident comme à la
+ * création (`schemaCorrigerNom`) avant tout appel. Un refus de la base se lit par le classement
+ * commun (`lireRefusNom`, src/features/comptes/refus.ts) : refaire ne double rien, le même nom
+ * n'écrit rien.
+ */
+export async function corrigerNomMinistere(ministereId: string, nom: string): Promise<void> {
+  const valeurs = schemaCorrigerNom.parse({ ministere_id: ministereId, nom })
+  const { error } = await envoyer('rpc/corriger_nom_ministere', () =>
+    supabase().rpc('corriger_nom_ministere', {
+      p_ministere_id: valeurs.ministere_id,
+      p_nom: valeurs.nom,
+    }),
+  )
+  if (error) throw error
 }
 
 /** Supprime un ministère vide, ses indicateurs, son compte et son accès de connexion (T74). */

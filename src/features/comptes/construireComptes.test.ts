@@ -252,7 +252,7 @@ describe('actions et textes d’une ligne', () => {
     expect(actionsDeLaLigne({ etat: 'desactive', ...sans })).toEqual(['reactiver'])
   })
 
-  it('« Supprimer » en dernier sur chaque ministère, qu’il se supprime ou non (T75)', () => {
+  it('« Corriger le nom » (T80) puis « Supprimer » en dernier sur chaque ministère, qu’il se supprime ou non (T75)', () => {
     const vide = { suppression: { raisons: [], sessions: 0 } }
     const refuse = {
       suppression: { raisons: [{ code: 'chiffres' as const, nombre: 12 }], sessions: 0 },
@@ -262,28 +262,48 @@ describe('actions et textes d’une ligne', () => {
         'relancer',
         'corriger',
         'desactiver',
+        'renommer',
         'supprimer',
       ])
       expect(actionsDeLaLigne({ etat: 'a_activer', ...ministere })).toEqual([
         'corriger',
         'desactiver',
+        'renommer',
         'supprimer',
       ])
       // Un compte activé aussi : la fenêtre dira pourquoi il ne se supprime pas.
       expect(actionsDeLaLigne({ etat: 'activee', ...ministere })).toEqual([
         'refaire',
         'desactiver',
+        'renommer',
         'supprimer',
       ])
       expect(actionsDeLaLigne({ etat: 'desactive', ...ministere })).toEqual([
         'reactiver',
+        'renommer',
         'supprimer',
       ])
       expect(actionsDeLaLigne({ etat: 'sans_compte', ...ministere })).toEqual([
         'creer',
+        'renommer',
         'supprimer',
       ])
     }
+  })
+
+  it('un ministère de référence (FIJ, Coordination) garde son nom : pas de « Corriger le nom » (T80)', () => {
+    const reference = {
+      suppression: {
+        raisons: [{ code: 'ministere_de_reference' as const, nombre: 0 }],
+        sessions: 0,
+      },
+    }
+    expect(actionsDeLaLigne({ etat: 'sans_compte', ...reference })).toEqual(['creer', 'supprimer'])
+    expect(actionsDeLaLigne({ etat: 'activee', ...reference })).toEqual([
+      'refaire',
+      'desactiver',
+      'supprimer',
+    ])
   })
 
   it('libellés des états et de l’en-tête', () => {

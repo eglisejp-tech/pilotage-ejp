@@ -75,6 +75,15 @@ export type FonctionsComptes = {
     Args: { p_ministere_id?: string }
     Returns: LigneRaisonSuppression[]
   }
+  /**
+   * Corrige le nom d'un ministère (T80), EJP Tech seul, en aal2 : le nom et le libellé de ses
+   * comptes changent, une ligne `ministere_nom_corrige` au journal. Le même nom n'écrit rien.
+   * Refuse un nom vide, de plus de 50 caractères ou déjà pris, et un ministère de référence.
+   */
+  corriger_nom_ministere: {
+    Args: { p_ministere_id: string; p_nom: string }
+    Returns: undefined
+  }
 }
 
 /**

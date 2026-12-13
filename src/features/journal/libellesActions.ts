@@ -36,6 +36,8 @@ export const LIBELLES_ACTIONS = {
   // T74 (Proposé) : l'adresse d'un compte jamais activé, un ministère vide.
   adresse_corrigee: "A corrigé l'adresse d'un compte",
   ministere_supprime: 'A supprimé un ministère',
+  // T80 (Proposé) : le nom d'un ministère.
+  ministere_nom_corrige: "A corrigé le nom d'un ministère",
   indicateur_cree: 'A créé un indicateur',
   indicateurs_prevus_crees: 'A créé les indicateurs prévus',
   // T72 (Proposé) : le choix de la liste des indicateurs prévus d'un ministère.
