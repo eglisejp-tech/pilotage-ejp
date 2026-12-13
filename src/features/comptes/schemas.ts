@@ -47,6 +47,24 @@ export function schemaCorrection(actuelle: string | null, accepterActuelle: bool
   })
 }
 
+/** Nom d'un ministère, comme la création le lit (sans espaces de bord, 1 à 50 caractères). */
+export const champNomMinistere = nouveauMinistere.shape.nom
+
+/**
+ * « Corriger le nom » (T80) : le nouveau nom, différent du nom actuel (espaces de bord ignorés ;
+ * la casse compte : « tech » se corrige en « Tech »).
+ */
+export function schemaNom(actuel: string) {
+  const ancien = actuel.trim()
+  return z.object({
+    nom: champNomMinistere.refine((nom) => nom !== ancien, {
+      message: TEXTES_COMPTES.nomIdentique,
+    }),
+  })
+}
+export type EntreeNom = z.input<ReturnType<typeof schemaNom>>
+export type Nom = z.output<ReturnType<typeof schemaNom>>
+
 /** Longueur en caractères, comme `char_length` de la base (un émoji compte pour un). */
 export function longueurEnCaracteres(texte: string): number {
   return Array.from(texte).length

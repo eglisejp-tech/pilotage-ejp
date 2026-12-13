@@ -79,6 +79,7 @@ export const OPERATIONS_LIBELLES: Readonly<Record<string, string>> = {
   choisir_modele_prevus: 'Choisir la liste des prévus',
   clore_signalement: 'Clore un signalement',
   corriger_indicateur: 'Corriger un indicateur',
+  corriger_nom_ministere: "Corriger le nom d'un ministère",
   creer_calcul: 'Créer un calcul',
   creer_indicateur: 'Créer un indicateur',
   creer_indicateurs_prevus: 'Créer les indicateurs prévus',

@@ -389,6 +389,37 @@ export function simulerCorrection(
 }
 
 /**
+ * Correction simulée du nom d'un ministère (T80), avec les refus de `corriger_nom_ministere` :
+ * ministère inconnu, nom déjà pris (casse ignorée). Le nom change, et le libellé de ses comptes.
+ */
+export function simulerRenommage(
+  donnees: DonneesApercu,
+  ministereId: string,
+  nom: string,
+): DonneesApercu {
+  const nouveau = nom.trim()
+  if (!donnees.ministeres.some((x) => x.id === ministereId)) {
+    throw new ErreurCompte('ministere_inconnu')
+  }
+  if (
+    donnees.ministeres.some(
+      (x) => x.id !== ministereId && x.nom.toLowerCase() === nouveau.toLowerCase(),
+    )
+  ) {
+    throw new ErreurCompte('nom_ministere_deja_pris')
+  }
+  return {
+    ...donnees,
+    ministeres: donnees.ministeres.map((x) => (x.id === ministereId ? { ...x, nom: nouveau } : x)),
+    comptes: donnees.comptes.map((c) =>
+      c.ligne.ministere_id === ministereId && c.ligne.type === 'ministere'
+        ? { ...c, ligne: { ...c.ligne, libelle: `Ministère ${nouveau}` } }
+        : c,
+    ),
+  }
+}
+
+/**
  * Suppression simulée (T74, T75), avec les refus de `supprimer-ministere`, que la base tire de la
  * première raison qui bloque : le ministère, ses comptes, ses indicateurs et ses places dans les
  * sessions disparaissent.

@@ -375,6 +375,8 @@ $$, $$ values
   ('conditions_acceptees', 1, false, true, false),
   ('confirmer_signalement', 1, false, true, false),
   ('corriger_indicateur', 3, false, true, false),
+  -- T80 : nom d'un ministère corrigé
+  ('corriger_nom_ministere', 2, false, true, false),
   -- T78, lot 1 : corrections d'un événement
   ('corriger_titre_evenement', 2, false, true, false),
   ('modifier_mentions_evenement', 2, false, true, false),
@@ -500,6 +502,7 @@ $$, $$ values
   ('controler_suppression_ministere', 1, false, false, false),
   ('controler_terme', 0, true, false, false),
   ('corriger_indicateur', 3, true, true, false),
+  ('corriger_nom_ministere', 2, true, true, false),
   ('couper_ancienne_adresse', 1, false, false, false),
   ('creer_calcul', 7, true, true, false),
   ('creer_indicateur', 9, true, true, false),

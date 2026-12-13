@@ -323,6 +323,20 @@ describe('une ligne du journal, en mots', () => {
     )
   })
 
+  it('T80 : nom d’un ministère corrigé (le nom en vigueur, puis l’ancien nom)', () => {
+    expect(
+      texteDe({
+        action: 'ministere_nom_corrige',
+        cible: 'ministere',
+        cible_texte: 'Intégration',
+        detail: { avant: 'Intégrations', apres: 'Intégration' },
+      }),
+    ).toBe('Intégration, ancien nom : Intégrations')
+    expect(
+      texteDe({ action: 'ministere_nom_corrige', cible: 'ministere', cible_texte: 'Intégration' }),
+    ).toBe('Intégration')
+  })
+
   it('T74 : adresse corrigée (le compte, jamais l’adresse) et ministère supprimé (son nom)', () => {
     expect(
       texteDe({

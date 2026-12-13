@@ -5,6 +5,8 @@ import {
   MESSAGES_ERREURS_COMPTES,
   REFUS_ACTION_COMPTE,
 } from '@/data/comptes'
+import { lireEchec, referenceEchec } from '@/data/echecEnvoi'
+import { TEXTES_COMPTES } from '@/features/comptes/textes'
 
 /** Où se dit un refus : sous un champ du panneau, ou sous le bouton (ou dans la fenêtre). */
 export type PlaceRefus = 'email' | 'nom' | 'formulaire'
@@ -48,4 +50,28 @@ export function lireRefusCompte(erreur: unknown, origine: OrigineDemande = 'pann
   if (erreur.code === 'adresse_deja_utilisee') return { ou: 'email', message: erreur.message }
   if (erreur.code === 'nom_ministere_deja_pris') return { ou: 'nom', message: erreur.message }
   return { ou: 'formulaire', message: erreur.message }
+}
+
+/** Refus de « Corriger le nom » : sa place, sa phrase et la référence d'un échec technique. */
+export interface RefusNom extends RefusCompte {
+  reference: string | null
+}
+
+/**
+ * Refus de « Corriger le nom » (T80). Le geste passe par une fonction de la base, pas par une
+ * Edge Function : son refus se lit par le classement commun (`lireEchec`, T76), la phrase vient
+ * de la table des messages de la base (un nom déjà pris ou trop long se dit sous le champ). Un
+ * refus d'accès dit que le ministère est introuvable. Refaire ne double rien (`reprise`). Une
+ * `ErreurCompte` (aperçu) ou un refus du schéma avant l'appel gardent la lecture des comptes.
+ */
+export function lireRefusNom(erreur: unknown): RefusNom {
+  if (erreur instanceof ErreurCompte || erreur instanceof z.ZodError) {
+    return { ...lireRefusCompte(erreur), reference: referenceEchec(erreur) }
+  }
+  const echec = lireEchec(erreur, { nature: 'reprise', acces: TEXTES_COMPTES.nomIntrouvable })
+  return {
+    ou: echec.champ === 'nom' ? 'nom' : 'formulaire',
+    message: echec.message,
+    reference: echec.reference,
+  }
 }

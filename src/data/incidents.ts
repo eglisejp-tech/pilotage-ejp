@@ -91,6 +91,8 @@ export const OPERATIONS_INCIDENT = [
   'corriger_titre_serie',
   'modifier_mentions_serie',
   'retirer_serie',
+  // Nom d'un ministère corrigé (T80 ; 20261213001916_nom_ministere.sql).
+  'corriger_nom_ministere',
   'evenement_etat',
   'fij_departement',
   'mesure',

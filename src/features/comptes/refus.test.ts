@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { schemaCibleCompte } from '../../../supabase/functions/_shared/schemas.ts'
 import { ErreurCompte, MESSAGES_ERREURS_COMPTES } from '@/data/comptes'
-import { lireRefusCompte } from '@/features/comptes/refus'
+import { lireRefusCompte, lireRefusNom } from '@/features/comptes/refus'
 
 describe('lireRefusCompte', () => {
   it('identifiant de compte illisible avant l’appel : le compte est introuvable (m197)', () => {
@@ -43,6 +43,50 @@ describe('lireRefusCompte', () => {
     expect(lireRefusCompte(new ErreurCompte('connexion'), 'fenetre').message).toBe(
       'La connexion a échoué. Fermez cette fenêtre et vérifiez la liste avant de réessayer.',
     )
+  })
+
+  it('« Corriger le nom » (T80) : un refus de la base par la table des messages, sous le champ ou sous le bouton', () => {
+    const erreurBase = (message: string, code = 'P0001') => ({
+      code,
+      message,
+      details: null,
+      hint: null,
+    })
+    expect(lireRefusNom(erreurBase('Un ministère porte déjà ce nom.'))).toEqual({
+      ou: 'nom',
+      message: 'Un ministère porte déjà ce nom. Choisissez un autre nom.',
+      reference: null,
+    })
+    expect(lireRefusNom(erreurBase("Le nom d'un ministère compte de 1 à 50 caractères."))).toEqual({
+      ou: 'nom',
+      message: 'Donnez un nom de 50 caractères au plus.',
+      reference: null,
+    })
+    expect(
+      lireRefusNom(
+        erreurBase("Le nom d'un ministère de la liste de référence ne se corrige pas ici."),
+      ),
+    ).toEqual({
+      ou: 'formulaire',
+      message: 'Ce ministère fait partie de la liste de référence : son nom ne se corrige pas ici.',
+      reference: null,
+    })
+    // Refus d'accès : le ministère a disparu, ou le compte n'est plus EJP Tech.
+    expect(
+      lireRefusNom(erreurBase("Cet élément n'existe pas ou vous n'y avez pas accès.", '42501')),
+    ).toEqual({
+      ou: 'formulaire',
+      message: 'Ce ministère est introuvable. Rechargez la page.',
+      reference: null,
+    })
+  })
+
+  it('« Corriger le nom » : un refus de l’aperçu (ErreurCompte) garde la lecture des comptes', () => {
+    expect(lireRefusNom(new ErreurCompte('nom_ministere_deja_pris'))).toEqual({
+      ou: 'nom',
+      message: 'Un ministère porte déjà ce nom. Choisissez un autre nom.',
+      reference: null,
+    })
   })
 
   it('demande refusée : les champs dans un panneau, recharger pour une action sans champ (m186)', () => {

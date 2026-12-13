@@ -4,6 +4,7 @@ import { appelsDe, fauxRequete } from '@/test/fauxRequete'
 import type { CodeErreur } from '../../supabase/functions/_shared/http.ts'
 import {
   corrigerAdresse,
+  corrigerNomMinistere,
   creerCompte,
   desactiverCompte,
   ErreurCompte,
@@ -157,6 +158,34 @@ describe('appels des sept fonctions de comptes', () => {
     expect(faux.invoke).toHaveBeenCalledWith('supprimer-ministere', {
       body: { ministere_id: FIJ },
     })
+  })
+})
+
+describe('corriger le nom d’un ministère (T80)', () => {
+  it('corriger_nom_ministere : le ministère et le nom sans ses espaces de bord, par la base', async () => {
+    const rpc = vi.fn(() => Promise.resolve({ data: null, error: null }))
+    courant.client = { rpc }
+    await corrigerNomMinistere(FIJ, '  Intégration ')
+    expect(rpc).toHaveBeenCalledTimes(1)
+    expect(rpc).toHaveBeenCalledWith('corriger_nom_ministere', {
+      p_ministere_id: FIJ,
+      p_nom: 'Intégration',
+    })
+  })
+
+  it('un identifiant illisible, un nom vide ou de plus de 50 caractères ne partent pas', async () => {
+    const rpc = vi.fn(() => Promise.resolve({ data: null, error: null }))
+    courant.client = { rpc }
+    await expect(corrigerNomMinistere('pas-un-uuid', 'Intégration')).rejects.toThrow()
+    await expect(corrigerNomMinistere(FIJ, '   ')).rejects.toThrow()
+    await expect(corrigerNomMinistere(FIJ, 'a'.repeat(51))).rejects.toThrow()
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('un refus de la base remonte tel quel : l’écran le lit par la table des messages', async () => {
+    const erreur = { code: 'P0001', message: 'Un ministère porte déjà ce nom.' }
+    courant.client = { rpc: vi.fn(() => Promise.resolve({ data: null, error: erreur })) }
+    await expect(corrigerNomMinistere(FIJ, 'Intégration')).rejects.toBe(erreur)
   })
 })
 

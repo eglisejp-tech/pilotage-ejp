@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   corrigerAdresse,
+  corrigerNomMinistere,
   creerCompte,
   desactiverCompte,
   lireComptesJamaisActives,
@@ -113,6 +114,7 @@ export function useActionsComptes(): ActionsComptes {
     reactiver: surCompte(reactiverCompte),
     refaireActivation: surCompte(reinitialiserDoubleAuthentification),
     corriger: (userId, email) => puisRelire(() => corrigerAdresse(userId, email)),
+    renommer: (ministereId, nom) => puisRelire(() => corrigerNomMinistere(ministereId, nom)),
     supprimer: (ministereId) => puisRelire(() => supprimerMinistere(ministereId)),
     // Après un refus de la suppression : les raisons de ce ministère, puis la liste relue.
     lireSuppression: async (ministereId) => {

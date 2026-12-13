@@ -12,6 +12,7 @@ import {
   simulerAction,
   simulerCorrection,
   simulerCreation,
+  simulerRenommage,
   simulerSuppression,
 } from '@/features/comptes/apercu/exemples'
 import type { DonneesApercu } from '@/features/comptes/apercu/exemples'
@@ -87,6 +88,7 @@ function EcranApercu({ vue, refus, echec, lectureSeule }: Props) {
     reactiver: (id) => appliquer((avant) => simulerAction(avant, id, 'reactiver')),
     refaireActivation: (id) => appliquer((avant) => simulerAction(avant, id, 'refaire')),
     corriger: (id, email) => appliquer((avant) => simulerCorrection(avant, id, email)),
+    renommer: (id, nom) => appliquer((avant) => simulerRenommage(avant, id, nom)),
     supprimer: (id) => appliquer((avant) => simulerSuppression(avant, id)),
     // Lecture de la base (T75) : jamais refusée par `refus=` ni `envoi=`, qui visent les fonctions.
     lireSuppression: async (id) => {

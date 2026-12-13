@@ -581,6 +581,20 @@ const REFUS_DE_SAISIE: Readonly<Record<string, Traduction | typeof REPLI>> = {
   propre_compte: REPLI,
   requete_invalide: REPLI,
   type_interdit: REPLI,
+
+  // Nom d'un ministère corrigé (corriger_nom_ministere, T80, Proposé) : les phrases du panneau
+  // « Ajouter un ministère » (schémas partagés, MESSAGES_ERREURS_COMPTES), sous le champ.
+  "Le nom d'un ministère compte de 1 à 50 caractères.": {
+    texte: 'Donnez un nom de 50 caractères au plus.',
+    champ: 'nom',
+  },
+  'Un ministère porte déjà ce nom.': {
+    texte: 'Un ministère porte déjà ce nom. Choisissez un autre nom.',
+    champ: 'nom',
+  },
+  "Le nom d'un ministère de la liste de référence ne se corrige pas ici.": {
+    texte: 'Ce ministère fait partie de la liste de référence : son nom ne se corrige pas ici.',
+  },
 }
 
 /**

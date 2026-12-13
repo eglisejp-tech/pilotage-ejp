@@ -39,7 +39,7 @@ select format($$
   'update public.moderation set motif = motif where cible_id in (select cible_id from essai_moderation)'),
   $$ select 'EJP Tech', tech from ctx union all select 'ministère', ministere from ctx $$;
 
-select plan(89 + tests.nombre_essais((select texte from matrice_essai), (select profils from matrice_essai), true));
+select plan(90 + tests.nombre_essais((select texte from matrice_essai), (select profils from matrice_essai), true));
 
 -- Listes attendues
 create temp table attendu_action (code text primary key);
@@ -60,7 +60,9 @@ insert into attendu_action values
   ('signalement_reponse_ministere'),
   -- T78, lot 1 (corrections d'un événement)
   ('evenement_titre_corrige'), ('evenement_mention_ajoutee'), ('evenement_mention_retiree'),
-  ('evenement_retire');
+  ('evenement_retire'),
+  -- T80 (nom d'un ministère corrigé)
+  ('ministere_nom_corrige');
 
 create temp table attendu_cible_journal (code text primary key);
 insert into attendu_cible_journal values
