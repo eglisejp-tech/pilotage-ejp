@@ -23,7 +23,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const LENT = { timeout: 120_000 }
 const racine = process.cwd()
 const CLE = 'age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p'
-const OUTILS_DU_POSTE = 'C:/Users/GraceManassePASSIDEM/outils'
+// Les postes de déploiement connus de scripts/production.sh : le premier qui porte les outils.
+const OUTILS_DU_POSTE =
+  ['C:/Users/GraceManassePASSIDEM/outils', 'C:/Users/manas/outils'].find((chemin) =>
+    existsSync(`${chemin}/age/age.exe`),
+  ) ?? 'C:/Users/GraceManassePASSIDEM/outils'
 let dossier = ''
 
 const versBash = (chemin: string) => chemin.replaceAll('\\', '/')
