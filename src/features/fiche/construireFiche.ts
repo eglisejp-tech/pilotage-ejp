@@ -66,6 +66,7 @@ import {
   regrouperParRythme,
   retires as retiresRanges,
   texteNonCalcule,
+  lier,
 } from '@/lib/metier/indicateurs'
 import { libelleDepuisMois, libelleMois, libelleMoisEnCours, moisDe } from '@/lib/metier/periodes'
 import { phraseDeLaFiche } from '@/lib/metier/phrases'
@@ -555,8 +556,8 @@ function resultatEcrit(
 function termesEcrits(calcul: LigneVue<'v_calcul'>, unite: UniteIndicateur): string {
   const { haut, bas } = calcul
   if (haut === null || bas === null || unite === 'heure' || calcul.en_minutes) return ''
-  if (calcul.calcul === 'taux') return ` (${nombre(haut)} sur ${nombre(bas)})`
-  if (calcul.calcul === 'moyenne') return ` (${nombre(haut)} pour ${nombre(bas)})`
+  if (calcul.calcul === 'taux') return ` (${lier(nombre(haut), 'sur', nombre(bas))})`
+  if (calcul.calcul === 'moyenne') return ` (${lier(nombre(haut), 'pour', nombre(bas))})`
   return detailCalcul(calcul.calcul, haut, bas, unite, calcul.ecart_pct)
 }
 

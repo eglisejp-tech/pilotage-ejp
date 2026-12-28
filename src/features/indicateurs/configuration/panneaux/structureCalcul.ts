@@ -4,9 +4,14 @@
 
 import type { LigneTerme } from '@/data/indicateursEcriture'
 import type { SourceCalcul } from '@/features/indicateurs/configuration/panneaux/apercu'
-import { formaterEcartPourcentage, formaterResultatCalcul } from '@/lib/metier/indicateurs'
+import {
+  formaterEcartMinutes,
+  formaterEcartPourcentage,
+  formaterResultatCalcul,
+} from '@/lib/metier/indicateurs'
 import type { CalculIndicateur, ComptageTerme, RoleTerme, UniteIndicateur } from '@/lib/base'
 import { nombre } from '@/lib/metier/texte'
+import { formaterValeur } from '@/lib/metier/unites'
 
 /**
  * Vrai si le calcul se remplace en gardant sa structure : une différence, une somme, une évolution,
@@ -92,14 +97,44 @@ export function champsDesTermes(
   })
 }
 
-/** L'aperçu d'un calcul étendu, avec des nombres d'exemple. */
-export function apercuEtendu(calcul: 'difference' | 'somme' | 'evolution'): string {
+/**
+ * Les champs dont l'indicateur est déjà pris par un champ plus haut, lu de la même façon : la base
+ * accepte deux fois le même indicateur si l'agrégat ou le décalage diffère (ce que dit la note).
+ */
+export function champsEnDouble(
+  champs: readonly ChampTerme[],
+  choix: Readonly<Record<number, string>>,
+): number[] {
+  const pris = new Set<string>()
+  return champs.flatMap((champ) => {
+    const sourceId = choix[champ.ordre]
+    if (champ.comptage !== null || !sourceId) return []
+    const cle = `${sourceId}|${champ.note ?? ''}`
+    if (pris.has(cle)) return [champ.ordre]
+    pris.add(cle)
+    return []
+  })
+}
+
+/**
+ * L'aperçu d'un calcul étendu, avec des nombres d'exemple, dans l'unité de ses chiffres. L'écart de
+ * deux heures se lit en minutes de retard, comme sur la fiche.
+ */
+export function apercuEtendu(
+  calcul: 'difference' | 'somme' | 'evolution',
+  uniteDesChiffres: UniteIndicateur = 'nombre',
+): string {
+  if (calcul === 'difference' && uniteDesChiffres === 'heure') {
+    return `Par exemple : ${formaterValeur(607, 'heure')} moins ${formaterValeur(600, 'heure')}, soit ${formaterEcartMinutes(7)}`
+  }
+  const unite = uniteDesChiffres === 'heure' ? 'nombre' : uniteDesChiffres
+  const ecrire = (valeur: number) => formaterValeur(valeur, unite)
   switch (calcul) {
     case 'difference':
-      return `Par exemple : ${nombre(120)} moins ${nombre(85)}, soit ${formaterResultatCalcul('difference', 35, 'nombre')}`
+      return `Par exemple : ${ecrire(120)} moins ${ecrire(85)}, soit ${formaterResultatCalcul('difference', 35, unite)}`
     case 'somme':
-      return `Par exemple : ${nombre(12)} et ${nombre(8)}, soit ${formaterResultatCalcul('somme', 20, 'nombre')}`
+      return `Par exemple : ${ecrire(12)} et ${ecrire(8)}, soit ${formaterResultatCalcul('somme', 20, unite)}`
     case 'evolution':
-      return `Par exemple : ${nombre(120)} contre ${nombre(100)} la fois d'avant, soit ${formaterResultatCalcul('evolution', 20, 'nombre')} (${formaterEcartPourcentage(20)})`
+      return `Par exemple : ${ecrire(120)} contre ${ecrire(100)} la fois d'avant, soit ${formaterResultatCalcul('evolution', 20, unite)} (${formaterEcartPourcentage(20)})`
   }
 }

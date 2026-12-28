@@ -35,6 +35,7 @@ export const MESSAGES_ECRITURE = {
   haut: 'Choisissez le chiffre du haut.',
   bas: 'Choisissez le chiffre du bas.',
   source: 'Choisissez un chiffre.',
+  sourceDejaPrise: 'Choisissez un autre chiffre : celui-ci est déjà pris.',
   distincts: 'Choisissez deux chiffres différents du même ministère.',
   partTaux: 'Seul un taux peut être une part.',
   motif: 'Choisissez le motif du retrait.',

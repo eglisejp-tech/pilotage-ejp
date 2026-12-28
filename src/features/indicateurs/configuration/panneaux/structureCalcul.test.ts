@@ -5,8 +5,10 @@ import type { SourceCalcul } from '@/features/indicateurs/configuration/panneaux
 import {
   apercuEtendu,
   champsDesTermes,
+  champsEnDouble,
   gardeStructure,
 } from '@/features/indicateurs/configuration/panneaux/structureCalcul'
+import type { ChampTerme } from '@/features/indicateurs/configuration/panneaux/structureCalcul'
 
 const source = (id: string, champs: Partial<SourceCalcul> = {}): SourceCalcul => ({
   id,
@@ -84,5 +86,40 @@ describe('apercuEtendu', () => {
     expect(apercuEtendu('evolution')).toBe(
       "Par exemple : 120 contre 100 la fois d'avant, soit +20 (+20\u00a0%)",
     )
+  })
+
+  it("dans l'unité des chiffres : des euros, ou un écart d'heures en minutes", () => {
+    expect(apercuEtendu('difference', 'euros').replaceAll('\u00a0', ' ')).toBe(
+      'Par exemple : 120 € moins 85 €, soit 35 €',
+    )
+    expect(apercuEtendu('difference', 'heure').replaceAll('\u00a0', ' ')).toMatch(
+      /^Par exemple : 10 h 07 moins 10 h( 00)?, soit 7 min de retard$/,
+    )
+  })
+})
+
+describe('champsEnDouble', () => {
+  const champ = (ordre: number, note?: string, comptage: string | null = null): ChampTerme => ({
+    ordre,
+    libelle: 'Chiffre',
+    comptage,
+    note,
+    sourceId: '',
+    options: [],
+  })
+
+  it('le second champ qui reprend le même indicateur, lu de la même façon', () => {
+    expect(champsEnDouble([champ(1), champ(2), champ(3)], { 1: 'a', 2: 'b', 3: 'a' })).toEqual([3])
+  })
+
+  it('pas un même indicateur lu un autre mois, ni un champ vide, ni un comptage', () => {
+    const champs = [
+      champ(1),
+      champ(2, 'Lu 1 mois plus tôt.'),
+      champ(3),
+      champ(4),
+      champ(5, undefined, 'x'),
+    ]
+    expect(champsEnDouble(champs, { 1: 'a', 2: 'a', 3: '', 4: '', 5: 'a' })).toEqual([])
   })
 })

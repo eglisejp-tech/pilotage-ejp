@@ -116,7 +116,7 @@ export const TEXTES_PANNEAUX = {
     sorteFixe: 'Elle reste celle du calcul remplacé.',
     comptageFixe: "Compté par l'outil dans les événements de l'église : il ne se change pas.",
     resteIdentiqueStructure:
-      "La sorte de calcul, son rythme et toutes les saisies. L'ancien calcul reste sous « Retirés ».",
+      "La sorte de calcul, son rythme et toutes les saisies. L'ancien calcul reste sous « Retirés ». Un taux qui était une part le reste.",
     /** Proposé (P49) : la part se pose à la création d'un taux et ne change plus. */
     part: "C'est une part : elle ne dépasse jamais 100 %",
     partNote:

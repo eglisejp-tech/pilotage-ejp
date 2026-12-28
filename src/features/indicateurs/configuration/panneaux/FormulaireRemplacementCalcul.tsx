@@ -30,6 +30,7 @@ import {
 import {
   apercuEtendu,
   champsDesTermes,
+  champsEnDouble,
 } from '@/features/indicateurs/configuration/panneaux/structureCalcul'
 import {
   REUSSITES_INDICATEURS,
@@ -59,6 +60,7 @@ export function FormulaireRemplacementCalcul({ controleur, remplace, termes }: P
   const formulaire = useRef<HTMLFormElement>(null)
   const occupe = useRef(false)
   const champs = champsDesTermes(remplace.calcul, termes, sources)
+  const uniteDesChiffres = sources.find((source) => source.id === champs[0]?.sourceId)?.unite
   const [libelle, setLibelle] = useState(remplace.libelle)
   const [definition, setDefinition] = useState(remplace.definition)
   const [choix, setChoix] = useState<Record<number, string>>(() =>
@@ -104,8 +106,15 @@ export function FormulaireRemplacementCalcul({ controleur, remplace, termes }: P
     const manquants = champs
       .filter((champ) => champ.comptage === null && !choix[champ.ordre])
       .map((champ) => [`source${champ.ordre}`, MESSAGES_ECRITURE.source])
-    if (!lu.success) {
-      montrer({ ...erreursParChamp(lu.error), ...Object.fromEntries(manquants) })
+    const doubles = champsEnDouble(champs, choix).map((ordre) => [
+      `source${ordre}`,
+      MESSAGES_ECRITURE.sourceDejaPrise,
+    ])
+    if (!lu.success || doubles.length > 0) {
+      montrer({
+        ...(lu.success ? {} : erreursParChamp(lu.error)),
+        ...Object.fromEntries([...manquants, ...doubles]),
+      })
       return
     }
     setErreurs({})
@@ -202,8 +211,8 @@ export function FormulaireRemplacementCalcul({ controleur, remplace, termes }: P
           titre={textes.apercu}
           texte={
             remplace.calcul === 'taux' || remplace.calcul === 'moyenne'
-              ? apercuCalcul(remplace.calcul)
-              : apercuEtendu(remplace.calcul)
+              ? apercuCalcul(remplace.calcul, uniteDesChiffres)
+              : apercuEtendu(remplace.calcul, uniteDesChiffres)
           }
         />
         <ChangeEtResteIdentique

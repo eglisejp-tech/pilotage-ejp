@@ -150,7 +150,7 @@ describe('construireFiche : indicateurs propres', () => {
       'Actions sociales',
       'Bénéficiaires (passages)',
       'Collectes organisées',
-      'Évolution des collectes',
+      'Évolution des fonds levés',
       'Fonds levés',
       'Montant moyen par action',
       'Part des actions en partenariat',
@@ -206,7 +206,7 @@ describe('construireFiche : indicateurs propres', () => {
     expect(ligne(donnees, 'Taux de passages orientés')).toMatchObject({
       calcul: true,
       valeur: { etat: 'saisie', texte: '80', unite: '%' },
-      detail: 'Septembre 2026 (16 sur 20)',
+      detail: 'Septembre 2026 (16\u00a0sur\u00a020)',
       somme: { texte: "Sur l'année : 78\xa0%", completude: '2 mois sur 2' },
     })
     expect(ligne(donnees, 'Montant moyen par action')).toMatchObject({
@@ -230,7 +230,7 @@ describe('construireFiche : indicateurs propres', () => {
       lire({ calcul: 'difference', haut: 12, bas: 15, resultat: -3, annee_resultat: 20 }),
     ).toMatchObject({
       valeur: { etat: 'saisie', texte: '−3', unite: null },
-      detail: 'Septembre 2026 (12 moins 15)',
+      detail: 'Septembre 2026 (12\u00a0moins\u00a015)',
       somme: { texte: "Sur l'année : 20", completude: '2 mois sur 2' },
     })
     expect(lire({ calcul: 'somme', haut: 7, bas: null, resultat: 7 })).toMatchObject({
@@ -251,13 +251,13 @@ describe('construireFiche : indicateurs propres', () => {
     } as const
     expect(lire(evolution)).toMatchObject({
       valeur: { texte: '+4' },
-      detail: 'Septembre 2026 (12 contre 8, +50\u00a0%)',
+      detail: 'Septembre 2026 (12\u00a0contre\u00a08, +50\u00a0%)',
       somme: { texte: 'Depuis mars : +6 (+100\u00a0%)', completude: null },
     })
     // Une période précédente à 0 : l'écart, sans pourcentage ; pas de départ : pas de ligne d'année.
     expect(
       lire({ ...evolution, bas: 0, resultat: 12, ecart_pct: null, annee_depart: null }),
-    ).toMatchObject({ detail: 'Septembre 2026 (12 contre 0)', somme: null })
+    ).toMatchObject({ detail: 'Septembre 2026 (12\u00a0contre\u00a00)', somme: null })
     expect(
       lire({ calcul: 'difference', en_minutes: true, haut: 607, bas: 600, resultat: 7 }),
     ).toMatchObject({ valeur: { texte: '7 min de retard' }, detail: 'Septembre 2026' })

@@ -218,8 +218,9 @@ function suiviSocial(): Suivi[] {
     }),
     suivi({
       indicateur_id: EVOLUTION,
-      libelle: 'Évolution des collectes',
+      libelle: 'Évolution des fonds levés',
       nature: 'mois',
+      unite: 'euros',
       calcul: 'evolution',
     }),
     suivi({
@@ -284,19 +285,20 @@ const CALCULS: Calcul[] = [
     non_calcule_raison: 'source_non_saisie',
     non_calcule_source_id: COLLECTES,
   }),
-  // Calcul étendu (L1) : la période précédente, puis le départ nommé de l'année.
+  // Calcul étendu (L1), d'après « Fonds levés » (1 250 € en septembre, 800 € en août, premier mois) :
+  // la période précédente, puis le départ nommé de l'année.
   calcul({
     indicateur_id: EVOLUTION,
     calcul: 'evolution',
-    haut: 12,
-    bas: 8,
-    resultat: 4,
-    ecart_pct: 50,
-    annee_haut: 12,
-    annee_bas: 6,
-    annee_resultat: 6,
-    annee_depart: '2026-03-01',
-    annee_ecart_pct: 100,
+    haut: 1250,
+    bas: 800,
+    resultat: 450,
+    ecart_pct: 56.25,
+    annee_haut: 1250,
+    annee_bas: 800,
+    annee_resultat: 450,
+    annee_depart: '2026-08-01',
+    annee_ecart_pct: 56.25,
   }),
 ]
 

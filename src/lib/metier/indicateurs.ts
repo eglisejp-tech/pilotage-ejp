@@ -348,13 +348,18 @@ export function detailCalcul(
 ): string {
   if (unite === 'heure' || calcul === 'somme') return ''
   if (calcul === 'difference') {
-    return ` (${formaterValeur(haut, unite)} moins ${formaterValeur(bas, unite)})`
+    return ` (${lier(formaterValeur(haut, unite), 'moins', formaterValeur(bas, unite))})`
   }
   if (calcul === 'evolution') {
     const pourcentage = ecartPct === null ? '' : `, ${formaterEcartPourcentage(ecartPct)}`
-    return ` (${formaterValeur(haut, unite)} contre ${formaterValeur(bas, unite)}${pourcentage})`
+    return ` (${lier(formaterValeur(haut, unite), 'contre', formaterValeur(bas, unite))}${pourcentage})`
   }
   const lienDuHaut = calcul === 'taux' ? 'sur' : 'pour'
   const hautEcrit = calcul === 'taux' ? nombre(haut) : formaterValeur(haut, unite)
-  return ` (${hautEcrit} ${lienDuHaut} ${nombre(bas)})`
+  return ` (${lier(hautEcrit, lienDuHaut, nombre(bas))})`
+}
+
+/** Deux nombres et leur lien, qui restent sur la même ligne : « 16 sur 20 ». */
+export function lier(haut: string, lien: string, bas: string): string {
+  return `${haut}${ESPACE_INSECABLE}${lien}${ESPACE_INSECABLE}${bas}`
 }
