@@ -378,8 +378,8 @@ select results_eq($$
 $$, $$ select a.modele, jsonb_build_object('modele', a.modele, 'nombre', a.saisis + a.calculs) from attendu a order by a.modele $$,
   'une ligne de journal par fiche : le modèle et le nombre, sans texte');
 select is(tests.compter((select berger from ctx), 'aal2',
-    'select 1 from public.v_calcul where ministere_id in (select ministere from essai)'), 30,
-  'le berger lit les 30 calculs de la V1 dans v_calcul, les 11 calculs étendus restent invisibles');
+    'select 1 from public.v_calcul where ministere_id in (select ministere from essai)'), 40,
+  'le berger lit 40 calculs : les 30 de la V1 et 10 étendus (L1) ; le comptage d''événements est réservé à Coordination');
 select results_eq($$
   select (select count(*)::int from public.v_suggestions s join essai e on e.ministere = s.ministere_id where e.modele = 'kumi'),
          (select count(*)::int from public.v_suggestions s join essai e on e.ministere = s.ministere_id where e.modele = 'eagles')

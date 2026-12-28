@@ -462,6 +462,7 @@ $$, $$ values
   ('clore_signalement', 2, true, true, false),
   ('cloture_automatique_le', 1, false, true, false),
   ('communs_de_fiche', 0, true, true, false),
+  ('comptages_eglise_calcul', 0, true, true, false),
   ('comptages_evenements_mois', 1, false, true, false),
   ('compte_active', 1, false, false, false),
   ('compte_active_un_jour', 1, false, false, false),
