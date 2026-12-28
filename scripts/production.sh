@@ -35,13 +35,24 @@ set -euo pipefail
 umask 077
 export MSYS_NO_PATHCONV=1
 
-CLONE="C:/Users/GraceManassePASSIDEM/dev/pilotage-ejp-deploiement"
+# Postes de déploiement connus (liste fermée, jamais une variable d'environnement) : le premier qui
+# porte le clone réservé est retenu. Le second poste date du 28 décembre 2026 (docs/exploitation.md,
+# section 7.2).
+POSTES=("C:/Users/GraceManassePASSIDEM" "C:/Users/manas")
+POSTE="${POSTES[0]}"
+for candidat in "${POSTES[@]}"; do
+  if [ -d "$candidat/dev/pilotage-ejp-deploiement/.git" ]; then
+    POSTE="$candidat"
+    break
+  fi
+done
+CLONE="$POSTE/dev/pilotage-ejp-deploiement"
 PROJET="ugbitornbspatpcowlvg"
 CLI="$CLONE/node_modules/.bin/supabase"
 DEPOT_OFFICIEL="https://github.com/eglisejp-tech/pilotage-ejp.git"
 # Exports chiffrés (28 jours) et binaires portables d'age et de pg_dump : hors de tout dépôt.
-EXPORTS="C:/Users/GraceManassePASSIDEM/exports-ejp"
-OUTILS="C:/Users/GraceManassePASSIDEM/outils"
+EXPORTS="$POSTE/exports-ejp"
+OUTILS="$POSTE/outils"
 
 arreter() {
   echo "Arrêt : $1" >&2
@@ -55,7 +66,7 @@ else
 fi
 
 verifier_clone() {
-  [ -d "$CLONE/.git" ] || arreter "clone réservé introuvable ($CLONE)."
+  [ -d "$CLONE/.git" ] || arreter "clone réservé introuvable (dev/pilotage-ejp-deploiement, postes connus : ${POSTES[*]})."
   local relie
   relie=$(cat "$CLONE/supabase/.temp/project-ref" 2>/dev/null || true)
   [ "$relie" = "$PROJET" ] || arreter "le clone n'est pas relié au projet de production attendu."
