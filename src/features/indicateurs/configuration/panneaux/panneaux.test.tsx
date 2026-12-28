@@ -13,6 +13,8 @@ import {
   lecturesExemple,
   termesExemple,
 } from '@/features/indicateurs/configuration/apercu/exemples'
+import type { LigneTerme } from '@/data/indicateursEcriture'
+import { termeSimple } from '@/features/indicateurs/configuration/apercu/simulation'
 import { construireMinistere } from '@/features/indicateurs/configuration/construire'
 import type { EcrituresIndicateurs } from '@/features/indicateurs/configuration/panneaux/ecritures'
 import type { CreationPrevus } from '@/features/indicateurs/configuration/useCreationPrevus'
@@ -41,6 +43,7 @@ function ecrituresDe(surcharge: Partial<EcrituresIndicateurs> = {}): FausseEcrit
     semaine: vi.fn(() => Promise.resolve({ aujourdhui: '2026-10-12', dimanche: '2026-10-11' })),
     ajouter: vi.fn(() => Promise.resolve()),
     ajouterCalcul: vi.fn(() => Promise.resolve()),
+    remplacerCalcul: vi.fn(() => Promise.resolve()),
     corriger: vi.fn(() => Promise.resolve()),
     retirer: vi.fn(() => Promise.resolve(0)),
     verifier: vi.fn(() => Promise.resolve([])),
@@ -797,9 +800,7 @@ describe('panneau « Corriger » d’un calcul dont les chiffres sont saisis', (
     )
     const ecritures = ecrituresDe({
       termes: vi.fn(() =>
-        Promise.resolve([
-          { calcul_id: calcul?.id ?? '', source_id: demandes?.id ?? '', role: 'bas' as const },
-        ]),
+        Promise.resolve([termeSimple(calcul?.id ?? '', 1, 'bas', demandes?.id ?? '')]),
       ),
     })
     const utilisateur = afficher(ID_COMMUNICATION, ecritures)
@@ -927,6 +928,46 @@ describe('panneau « Remplacer »', () => {
     expect(ecritures.ajouterCalcul.mock.calls[0]?.[2]).toBe(
       lectures.indicateurs.find((ligne) => ligne.libelle === 'Taux de demandes traitées')?.id,
     )
+    expect(await screen.findByText('Calcul remplacé.')).toBeVisible()
+  })
+
+  it('un taux décalé avec un comptage garde sa structure : seuls le nom et les chiffres changent', async () => {
+    const lectures = lecturesExemple()
+    const [haut, bas] = termesExemple(lectures)
+    if (haut === undefined || bas === undefined) throw new Error('termes d’exemple absents')
+    const termes: LigneTerme[] = [
+      haut,
+      { ...bas, decalage: 1 },
+      { ...bas, ordre: 3, source_id: null, comptage: 'realises' },
+    ]
+    const ecritures = ecrituresDe({ termes: vi.fn(() => Promise.resolve(termes)) })
+    const utilisateur = afficher(ID_COMMUNICATION, ecritures)
+    await utilisateur.click(bouton('Remplacer « Taux de demandes traitées »'))
+    const panneau = await screen.findByRole('dialog', { name: 'Remplacer le calcul' })
+    const duBas = await within(panneau).findByLabelText('Chiffre du bas 1')
+    expect(duBas).toHaveAccessibleDescription('Lu 1 mois plus tôt.')
+    expect(within(panneau).getByText('Événements réalisés')).toBeVisible()
+    expect(within(panneau).queryByRole('radio')).toBeNull()
+
+    // Un chiffre vidé : l'erreur va sous son champ, qui prend le focus, et rien ne part.
+    await utilisateur.selectOptions(duBas, '')
+    const envoyer = within(panneau).getByRole('button', { name: 'Remplacer le calcul' })
+    await utilisateur.click(envoyer)
+    expect(within(panneau).getByText('Choisissez un chiffre.')).toBeVisible()
+    expect(duBas).toHaveFocus()
+    expect(ecritures.remplacerCalcul).not.toHaveBeenCalled()
+
+    await utilisateur.selectOptions(duBas, 'Publications')
+    await utilisateur.click(envoyer)
+    await waitFor(() => expect(ecritures.remplacerCalcul).toHaveBeenCalledTimes(1))
+    const idDe = (libelle: string) =>
+      lectures.indicateurs.find((ligne) => ligne.libelle === libelle)?.id
+    expect(ecritures.remplacerCalcul.mock.calls[0]?.[1]).toBe(idDe('Taux de demandes traitées'))
+    expect(ecritures.remplacerCalcul.mock.calls[0]?.[2]).toMatchObject({
+      libelle: 'Taux de demandes traitées',
+      sources: [idDe('Visuels livrés'), idDe('Publications'), null],
+    })
+    expect(ecritures.ajouterCalcul).not.toHaveBeenCalled()
     expect(await screen.findByText('Calcul remplacé.')).toBeVisible()
   })
 

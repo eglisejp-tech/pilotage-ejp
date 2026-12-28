@@ -5,7 +5,13 @@
 // rendent l'état suivant ou lèvent un refus que l'écran lit comme celui de la base (`P0001`).
 
 import type { IndicateurConfiguration, LigneUsage } from '@/data/indicateursConfiguration'
-import type { Ajout, Calcul, Correction, LigneTerme } from '@/data/indicateursEcriture'
+import type {
+  Ajout,
+  Calcul,
+  Correction,
+  LigneTerme,
+  RemplacementCalcul,
+} from '@/data/indicateursEcriture'
 import type { LecturesConfiguration } from '@/features/indicateurs/configuration/construire'
 import { normaliser } from '@/features/indicateurs/configuration/normaliser'
 import type { LimitesIndicateurs, MotifRetraitChoisi, VerificationLibelle } from '@/lib/base'
@@ -174,6 +180,24 @@ export function ajouterSimule(
   return { ...etat, lectures, compteur }
 }
 
+/** Un terme lu sur la période du calcul, sans décalage : ce que `creer_calcul` écrit. */
+export function termeSimple(
+  calculId: string,
+  ordre: number,
+  role: LigneTerme['role'],
+  sourceId: string,
+): LigneTerme {
+  return {
+    calcul_id: calculId,
+    ordre,
+    role,
+    source_id: sourceId,
+    comptage: null,
+    agregat: 'periode',
+    decalage: 0,
+  }
+}
+
 /** `creer_calcul` : le calcul prend le rythme et, pour une moyenne, l'unité de son haut. */
 export function ajouterCalculSimule(
   etat: EtatSimule,
@@ -219,8 +243,59 @@ export function ajouterCalculSimule(
     },
     termes: [
       ...etat.termes,
-      { calcul_id: nouveau.id, source_id: entree.hautId, role: 'haut' },
-      { calcul_id: nouveau.id, source_id: entree.basId, role: 'bas' },
+      termeSimple(nouveau.id, 1, 'haut', entree.hautId),
+      termeSimple(nouveau.id, 2, 'bas', entree.basId),
+    ],
+    compteur,
+  }
+}
+
+/** `remplacer_calcul` (T81) : la structure de l'ancien calcul, avec les indicateurs choisis. */
+export function remplacerCalculSimule(
+  etat: EtatSimule,
+  ministereId: string,
+  remplaceId: string,
+  entree: RemplacementCalcul,
+  maintenant: string,
+): EtatSimule {
+  const ancien = etat.lectures.indicateurs.find((indicateur) => indicateur.id === remplaceId)
+  const termes = etat.termes
+    .filter((terme) => terme.calcul_id === remplaceId)
+    .sort((a, b) => a.ordre - b.ordre)
+  if (ancien === undefined || termes.length !== entree.sources.length) {
+    throw new RefusSimule('Ces deux chiffres ne se calculent pas ensemble.')
+  }
+  verifierPlace(etat.lectures, ministereId, remplaceId)
+  const pris = libellePris(etat.lectures, ministereId, entree.libelle, remplaceId)
+  if (pris !== null) throw new RefusSimule(`Cette fiche a déjà « ${pris} ».`)
+  const compteur = etat.compteur + 1
+  const nouveau: IndicateurConfiguration = {
+    ...ancien,
+    id: identifiant(compteur),
+    libelle: entree.libelle,
+    definition: entree.definition,
+    etat: 'actif',
+    origine: 'eglise',
+    modele_code: null,
+    remplace_id: remplaceId,
+    cree_le: maintenant,
+    texte_le: maintenant,
+  }
+  return {
+    lectures: {
+      ...avecGeste(etat, ministereId, 'indicateur_cree', maintenant),
+      indicateurs: [
+        ...retirerUn(etat.lectures.indicateurs, remplaceId, 'remplace', maintenant),
+        nouveau,
+      ],
+    },
+    termes: [
+      ...etat.termes,
+      ...termes.map((terme, rang) => ({
+        ...terme,
+        calcul_id: nouveau.id,
+        source_id: entree.sources[rang] ?? null,
+      })),
     ],
     compteur,
   }

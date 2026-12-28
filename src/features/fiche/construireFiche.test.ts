@@ -150,6 +150,7 @@ describe('construireFiche : indicateurs propres', () => {
       'Actions sociales',
       'Bénéficiaires (passages)',
       'Collectes organisées',
+      'Évolution des collectes',
       'Fonds levés',
       'Montant moyen par action',
       'Part des actions en partenariat',

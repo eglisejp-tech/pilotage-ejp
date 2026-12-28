@@ -93,6 +93,8 @@ export const OPERATIONS_INCIDENT = [
   'retirer_serie',
   // Nom d'un ministère corrigé (T80 ; 20261213001916_nom_ministere.sql).
   'corriger_nom_ministere',
+  // Remplacer un calcul en gardant sa structure (T81 ; 20261228140802_remplacer_calcul.sql).
+  'remplacer_calcul',
   'evenement_etat',
   'fij_departement',
   'mesure',

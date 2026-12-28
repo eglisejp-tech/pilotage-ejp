@@ -7,7 +7,7 @@
 -- juste en janvier et en février.
 begin;
 
-select plan(24);
+select plan(27);
 
 select tests.creer_ministere('Essai étendus');
 update public.ministere set cree_le = now() - interval '2 years' where nom = 'Essai étendus';
@@ -213,6 +213,23 @@ $$, $$ values (10, 0) $$, 'administration : les lignes, sans valeur, sans raison
 select tests.se_connecter((select berger from ctx), 'aal1');
 select is((select count(*)::int from private.comptages_eglise_calcul()) + (select count(*)::int from public.v_calcul), 0,
   'sans second facteur : rien');
+select tests.deconnecter();
+
+-- 7. Le départ des comptages ignore un événement retiré (20261228140802_remplacer_calcul.sql)
+insert into public.evenement (ministere_id, titre, saisi_le, saisi_par)
+select c.m, 'Essai E ancien', timestamptz '2025-06-01 10:00:00+00', c.moi from ctx c;
+insert into public.evenement_etat (evenement_id, date, statut, saisi_le, saisi_par)
+select e.id, private.aujourdhui() + 40, 'valide', timestamptz '2025-06-01 10:00:00+00', c.moi
+  from public.evenement e cross join ctx c where e.titre = 'Essai E ancien' and e.ministere_id = c.m;
+select tests.se_connecter((select berger from ctx), 'aal2');
+select is((select min(depuis) from private.comptages_eglise_calcul()), date '2025-06-01',
+  'les comptages partent du plus ancien événement');
+select tests.se_connecter((select moi from ctx), 'aal2');
+select lives_ok($$ select public.retirer_evenement(e.id) from public.evenement e where e.titre = 'Essai E ancien' $$,
+  'le ministère retire cet événement');
+select tests.se_connecter((select berger from ctx), 'aal2');
+select ok((select min(depuis) from private.comptages_eglise_calcul()) > date '2025-06-01',
+  'un événement retiré ne recule plus le départ des comptages');
 select tests.deconnecter();
 
 select * from finish();

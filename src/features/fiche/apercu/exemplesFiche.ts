@@ -61,6 +61,7 @@ const TAUX = 'a0000000-0000-4000-8000-000000000007'
 const PART = 'a0000000-0000-4000-8000-000000000008'
 const MOYENNE = 'a0000000-0000-4000-8000-000000000009'
 const COLIS = 'a0000000-0000-4000-8000-000000000010'
+const EVOLUTION = 'a0000000-0000-4000-8000-000000000011'
 
 type Mesure = LigneVue<'v_mesure_periode'>
 
@@ -216,6 +217,12 @@ function suiviSocial(): Suivi[] {
       calcul: 'moyenne',
     }),
     suivi({
+      indicateur_id: EVOLUTION,
+      libelle: 'Évolution des collectes',
+      nature: 'mois',
+      calcul: 'evolution',
+    }),
+    suivi({
       indicateur_id: COLIS,
       libelle: 'Colis distribués',
       nature: 'mois',
@@ -276,6 +283,20 @@ const CALCULS: Calcul[] = [
     calcul: 'moyenne',
     non_calcule_raison: 'source_non_saisie',
     non_calcule_source_id: COLLECTES,
+  }),
+  // Calcul étendu (L1) : la période précédente, puis le départ nommé de l'année.
+  calcul({
+    indicateur_id: EVOLUTION,
+    calcul: 'evolution',
+    haut: 12,
+    bas: 8,
+    resultat: 4,
+    ecart_pct: 50,
+    annee_haut: 12,
+    annee_bas: 6,
+    annee_resultat: 6,
+    annee_depart: '2026-03-01',
+    annee_ecart_pct: 100,
   }),
 ]
 

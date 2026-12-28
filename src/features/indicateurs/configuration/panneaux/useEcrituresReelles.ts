@@ -7,6 +7,7 @@ import {
   corrigerIndicateur,
   lireLimites,
   lireTermes,
+  remplacerCalcul,
   retirerIndicateur,
   verifierLibelle,
 } from '@/data/indicateursEcriture'
@@ -35,6 +36,10 @@ export function useEcrituresReelles(): EcrituresIndicateurs {
       },
       ajouterCalcul: async (ministereId, entree, remplaceId) => {
         await ajouterCalcul(entree, remplaceId)
+        await invaliderApresEcriture(client, ministereId)
+      },
+      remplacerCalcul: async (ministereId, remplaceId, entree) => {
+        await remplacerCalcul(remplaceId, entree)
         await invaliderApresEcriture(client, ministereId)
       },
       corriger: async (ministereId, indicateurId, entree) => {

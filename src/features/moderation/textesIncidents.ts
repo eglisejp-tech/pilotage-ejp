@@ -101,6 +101,7 @@ export const OPERATIONS_LIBELLES: Readonly<Record<string, string>> = {
   supprimer_session: 'Supprimer une session',
   valider_indicateur: 'Valider un indicateur',
   prendre_en_charge_signalement: 'Prendre en charge un signalement',
+  remplacer_calcul: 'Remplacer un calcul',
   repondre_au_ministere: 'Répondre au ministère',
   confirmer_signalement: 'Confirmer un signalement',
   repondre_a_ejp_tech: 'Répondre à EJP Tech',

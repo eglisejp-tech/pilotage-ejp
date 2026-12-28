@@ -7,6 +7,8 @@ import {
 } from '@/features/indicateurs/configuration/apercu/exemples'
 import {
   ajouterCalculSimule,
+  remplacerCalculSimule,
+  termeSimple,
   ajouterSimule,
   corrigerSimule,
   limitesSimulees,
@@ -178,8 +180,39 @@ describe('ajouterCalculSimule', () => {
     const cree = suivant.lectures.indicateurs.at(-1)
     expect(cree).toMatchObject({ calcul: 'taux', nature: 'mois', unite: 'nombre' })
     expect(suivant.termes.filter((terme) => terme.calcul_id === cree?.id)).toEqual([
-      { calcul_id: cree?.id, source_id: calcul(courant).hautId, role: 'haut' },
-      { calcul_id: cree?.id, source_id: calcul(courant).basId, role: 'bas' },
+      termeSimple(cree?.id ?? '', 1, 'haut', calcul(courant).hautId),
+      termeSimple(cree?.id ?? '', 2, 'bas', calcul(courant).basId),
+    ])
+  })
+
+  it('remplacer un calcul garde sa sorte et la lecture de chaque chiffre', () => {
+    const courant = etat()
+    const ancien = ajouterCalculSimule(courant, ID_COMMUNICATION, calcul(courant), null, MAINTENANT)
+    const id = ancien.lectures.indicateurs.at(-1)?.id ?? ''
+    const decale = {
+      ...ancien,
+      termes: ancien.termes.map((terme) =>
+        terme.calcul_id === id && terme.role === 'bas' ? { ...terme, decalage: 1 } : terme,
+      ),
+    }
+    const visuels = idDe(courant, 'Visuels livrés')
+    const suivant = remplacerCalculSimule(
+      decale,
+      ID_COMMUNICATION,
+      id,
+      {
+        libelle: 'Taux de visuels',
+        definition: 'Visuels sur demandes du mois passé.',
+        sources: [visuels, calcul(courant).basId],
+      },
+      MAINTENANT,
+    )
+    const nouveau = suivant.lectures.indicateurs.at(-1)
+    expect(nouveau).toMatchObject({ calcul: 'taux', remplace_id: id, etat: 'actif' })
+    expect(suivant.lectures.indicateurs.find((ligne) => ligne.id === id)?.etat).toBe('retire')
+    expect(suivant.termes.filter((terme) => terme.calcul_id === nouveau?.id)).toMatchObject([
+      { source_id: visuels, role: 'haut', decalage: 0 },
+      { source_id: calcul(courant).basId, role: 'bas', decalage: 1 },
     ])
   })
 

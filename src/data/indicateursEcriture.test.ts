@@ -9,6 +9,7 @@ import {
   lireTermes,
   MESSAGES_ECRITURE,
   MOTIFS_RETRAIT,
+  remplacerCalcul,
   retirerIndicateur,
   schemaAjout,
   schemaCalcul,
@@ -202,6 +203,27 @@ describe('ajouterIndicateur', () => {
   })
 })
 
+describe('remplacerCalcul', () => {
+  it('envoie le nom, la définition et un chiffre par terme, null pour un comptage', async () => {
+    installerRpc({ data: AUTRE, error: null })
+    const entree = {
+      libelle: '  Écart   du mois ',
+      definition: 'Demandes reçues moins demandes traitées.',
+      sources: [INDICATEUR, null],
+    }
+    expect(await remplacerCalcul(AUTRE, entree)).toBe(AUTRE)
+    expect(rpc).toHaveBeenCalledWith('remplacer_calcul', {
+      p_remplace_id: AUTRE,
+      p_libelle: 'Écart du mois',
+      p_definition: 'Demandes reçues moins demandes traitées.',
+      p_sources: [INDICATEUR, null],
+    })
+    await expect(remplacerCalcul(AUTRE, { ...entree, sources: [''] })).rejects.toThrow(
+      MESSAGES_ECRITURE.source,
+    )
+  })
+})
+
 describe('ajouterCalcul', () => {
   it('envoie le type et les deux chiffres ; sans part, la base reprend celle du calcul remplacé', async () => {
     installerRpc({ data: INDICATEUR, error: null })
@@ -366,7 +388,7 @@ describe('contrôles, limites et termes', () => {
   it('lit les termes d’un calcul, ou les calculs qui se servent d’une source', async () => {
     const faux = fauxRequete({
       indicateur_terme: {
-        data: [{ calcul_id: AUTRE, source_id: INDICATEUR, role: 'haut' }],
+        data: [{ calcul_id: AUTRE, ordre: 1, source_id: INDICATEUR, role: 'haut' }],
         error: null,
       },
     })
@@ -375,11 +397,11 @@ describe('contrôles, limites et termes', () => {
     expect(await lireTermes({ sourceId: INDICATEUR })).toHaveLength(1)
     const [parCalcul, parSource] = faux.de('indicateur_terme')
     expect(appelsDe(parCalcul)).toEqual([
-      'select("calcul_id, source_id, role")',
+      'select("calcul_id, ordre, role, source_id, comptage, agregat, decalage")',
       `eq("calcul_id", "${AUTRE}")`,
     ])
     expect(appelsDe(parSource)).toEqual([
-      'select("calcul_id, source_id, role")',
+      'select("calcul_id, ordre, role, source_id, comptage, agregat, decalage")',
       `eq("source_id", "${INDICATEUR}")`,
     ])
   })

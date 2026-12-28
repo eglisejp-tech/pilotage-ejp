@@ -104,6 +104,19 @@ export const TEXTES_PANNEAUX = {
     changeRemplacement: "L'ancien calcul est retiré et le nouveau prend sa place.",
     resteIdentiqueRemplacement:
       "Les deux chiffres qu'ils utilisent et leurs saisies. L'ancien calcul reste sous « Retirés ». Un taux qui était une part le reste.",
+    /** Proposés (T81) : le remplacement qui garde la structure du calcul. */
+    sorte: 'Sorte de calcul',
+    sortes: {
+      taux: 'En pourcentage',
+      moyenne: 'En moyenne',
+      difference: 'Une différence',
+      somme: 'Une somme',
+      evolution: 'Une évolution',
+    },
+    sorteFixe: 'Elle reste celle du calcul remplacé.',
+    comptageFixe: "Compté par l'outil dans les événements de l'église : il ne se change pas.",
+    resteIdentiqueStructure:
+      "La sorte de calcul, son rythme et toutes les saisies. L'ancien calcul reste sous « Retirés ».",
     /** Proposé (P49) : la part se pose à la création d'un taux et ne change plus. */
     part: "C'est une part : elle ne dépasse jamais 100 %",
     partNote:

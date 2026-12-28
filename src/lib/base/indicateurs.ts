@@ -482,6 +482,20 @@ export type FonctionsIndicateurs = {
     }
     Returns: string
   }
+  /**
+   * Remplace un calcul en gardant sa structure (T81) : sorte, rythme, unité, part, et pour chaque
+   * terme son rôle, son agrégat, son décalage et son comptage. EJP Tech seul, en aal2.
+   */
+  remplacer_calcul: {
+    Args: {
+      p_remplace_id: string
+      p_libelle: string
+      p_definition: string
+      /** Un indicateur par terme, dans l'ordre des termes ; null pour un comptage d'événements. */
+      p_sources: (string | null)[]
+    }
+    Returns: string
+  }
   ajouter_suggestion: {
     Args: { p_ministere_id: string; p_code: string; p_pourquoi?: string | null }
     Returns: string
