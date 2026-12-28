@@ -371,6 +371,11 @@ describe('ligne d’un calcul', () => {
       annee_nb_attendues: 9,
       non_calcule_raison: null,
       non_calcule_source_id: null,
+      ecart_pct: null,
+      annee_depart: null,
+      annee_ecart_pct: null,
+      en_minutes: false,
+      non_calcule_periode: null,
     }
     expect(
       phraseCalcul({ libelle: 'Taux', nature: 'mois', unite: 'nombre', ligne: vue }),

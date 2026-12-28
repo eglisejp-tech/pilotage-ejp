@@ -227,9 +227,6 @@ function suiviSocial(): Suivi[] {
 
 type Calcul = LigneVue<'v_calcul'>
 
-/** `haut_depasse_bas`, telle que la base la rend (P49), absente du type de `v_calcul` (E1). */
-export const RAISON_HAUT_DEPASSE_BAS = 'haut_depasse_bas' as unknown as Calcul['non_calcule_raison']
-
 function calcul(ligne: Partial<Calcul> & Pick<Calcul, 'indicateur_id' | 'calcul'>): Calcul {
   return {
     ministere_id: SOCIAL,
@@ -244,6 +241,11 @@ function calcul(ligne: Partial<Calcul> & Pick<Calcul, 'indicateur_id' | 'calcul'
     annee_nb_attendues: null,
     non_calcule_raison: null,
     non_calcule_source_id: null,
+    ecart_pct: null,
+    annee_depart: null,
+    annee_ecart_pct: null,
+    en_minutes: false,
+    non_calcule_periode: null,
     ...ligne,
   }
 }
@@ -261,12 +263,14 @@ const CALCULS: Calcul[] = [
     annee_nb_periodes: 2,
     annee_nb_attendues: 2,
   }),
-  // Une part dont le haut dépasse le bas : « Non calculé, à vérifier » (P49). Le type de `v_calcul`
-  // (E1) ne nomme pas encore cette raison, que B4 a ajoutée à la vue.
-  {
-    ...calcul({ indicateur_id: PART, calcul: 'taux', haut: 5, bas: 3 }),
-    non_calcule_raison: RAISON_HAUT_DEPASSE_BAS,
-  },
+  // Une part dont le haut dépasse le bas : « Non calculé, à vérifier » (P49).
+  calcul({
+    indicateur_id: PART,
+    calcul: 'taux',
+    haut: 5,
+    bas: 3,
+    non_calcule_raison: 'haut_depasse_bas',
+  }),
   calcul({
     indicateur_id: MOYENNE,
     calcul: 'moyenne',

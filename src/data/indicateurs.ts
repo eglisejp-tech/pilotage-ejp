@@ -115,12 +115,12 @@ export async function lireSuiviIndicateurs(
   return data
 }
 
-/** Calculs (taux et moyennes) d'un ministère : résultat, sommes de l'année, raison du « Non calculé ». */
+/** Calculs d'un ministère : résultat, sommes de l'année, raison du « Non calculé ». */
 export async function lireCalculs(ministereId: string): Promise<LigneVue<'v_calcul'>[]> {
   const { data, error } = await supabase()
     .from('v_calcul')
     .select(
-      'indicateur_id, ministere_id, calcul, periode, haut, bas, resultat, annee_haut, annee_bas, annee_resultat, annee_nb_periodes, annee_nb_attendues, non_calcule_raison, non_calcule_source_id',
+      'indicateur_id, ministere_id, calcul, periode, haut, bas, resultat, annee_haut, annee_bas, annee_resultat, annee_nb_periodes, annee_nb_attendues, non_calcule_raison, non_calcule_source_id, ecart_pct, annee_depart, annee_ecart_pct, en_minutes, non_calcule_periode',
     )
     .eq('ministere_id', ministereId)
   if (error) throw error
