@@ -80,6 +80,7 @@ export const ATTENTES_EXEMPLE: readonly AttenteAdministration[] = DEMANDES_EXEMP
 export const DECISIONS_EXEMPLE: readonly DecisionRecente[] = [
   {
     validation_id: '00000000-0000-4000-8000-0000000000c1',
+    ministere_id: 'm-eagles',
     ministere_nom: 'Eagles',
     libelle: 'Participants',
     decision: 'valide',
@@ -88,6 +89,7 @@ export const DECISIONS_EXEMPLE: readonly DecisionRecente[] = [
   },
   {
     validation_id: '00000000-0000-4000-8000-0000000000c2',
+    ministere_id: 'm-jeunesse',
     ministere_nom: 'Jeunesse',
     libelle: 'Activités réalisées',
     decision: 'refuse',
@@ -96,6 +98,7 @@ export const DECISIONS_EXEMPLE: readonly DecisionRecente[] = [
   },
   {
     validation_id: '00000000-0000-4000-8000-0000000000c3',
+    ministere_id: 'm-film',
     ministere_nom: 'Film',
     libelle: 'Mobilisés aux événements',
     decision: 'refuse',
@@ -111,6 +114,7 @@ export const DECISIONS_EXEMPLE: readonly DecisionRecente[] = [
 export const RETRAITS_EXEMPLE: readonly RetraitRecent[] = [
   {
     retrait_id: '00000000-0000-4000-8000-0000000000d1',
+    ministere_id: 'm-kumi',
     ministere_nom: 'Kumi',
     libelle: 'Projets en cours',
     etat_avant: 'en_attente',
@@ -123,6 +127,7 @@ export const RETRAITS_EXEMPLE: readonly RetraitRecent[] = [
   },
   {
     retrait_id: '00000000-0000-4000-8000-0000000000d2',
+    ministere_id: 'm-eagles',
     ministere_nom: 'Eagles',
     libelle: 'Nouveaux participants',
     etat_avant: 'actif',

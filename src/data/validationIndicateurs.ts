@@ -122,6 +122,7 @@ export interface AttenteAdministration {
 /** Une décision de ces 30 derniers jours : le ministère, l'indicateur, la décision et son motif. */
 export interface DecisionRecente {
   validation_id: string
+  ministere_id: string
   ministere_nom: string
   libelle: string
   decision: LigneTable<'validation'>['decision']
@@ -160,6 +161,7 @@ export async function lireDecisionsRecentes(): Promise<DecisionRecente[]> {
   const noms = new Map(ministeres.data.map((ministere) => [ministere.id, ministere.nom]))
   return decisions.data.map((decision) => ({
     validation_id: decision.id,
+    ministere_id: decision.ministere_id,
     ministere_nom: noms.get(decision.ministere_id) ?? '',
     libelle: libelles.get(decision.demande_id) ?? '',
     decision: decision.decision,
@@ -176,6 +178,7 @@ export async function lireDecisionsRecentes(): Promise<DecisionRecente[]> {
  */
 export interface RetraitRecent {
   retrait_id: string
+  ministere_id: string
   ministere_nom: string
   libelle: string
   etat_avant: EtatAvantRetrait
@@ -222,6 +225,7 @@ export async function lireRetraitsRecents(): Promise<RetraitRecent[]> {
   const noms = new Map(ministeres.data.map((ministere) => [ministere.id, ministere.nom]))
   return retraits.data.map((retrait) => ({
     retrait_id: retrait.id,
+    ministere_id: retrait.ministere_id,
     ministere_nom: noms.get(retrait.ministere_id) ?? '',
     libelle: libelles.get(retrait.indicateur_id) ?? '',
     etat_avant: retrait.etat_avant,

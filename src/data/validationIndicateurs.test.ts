@@ -147,6 +147,7 @@ describe('décisions des 30 derniers jours (EJP Tech)', () => {
     expect(decisions).toEqual([
       {
         validation_id: 'v1',
+        ministere_id: KUMI,
         ministere_nom: 'Kumi',
         libelle: 'Demandes reçues',
         decision: 'refuse',
@@ -298,6 +299,7 @@ describe('T62 : retrait d’un ajout par son ministère', () => {
     expect(await lireRetraitsRecents()).toEqual([
       {
         retrait_id: 'r1',
+        ministere_id: KUMI,
         ministere_nom: 'Kumi',
         libelle: 'Projets en cours',
         etat_avant: 'en_attente',
@@ -308,6 +310,7 @@ describe('T62 : retrait d’un ajout par son ministère', () => {
       },
       {
         retrait_id: 'r2',
+        ministere_id: KUMI,
         ministere_nom: 'Kumi',
         libelle: 'Demandes reçues',
         etat_avant: 'actif',

@@ -5,6 +5,7 @@ import { AnnonceSuivante } from '@/features/connexion/AnnonceSuivante'
 import { useEspaces } from '@/features/espaces/useEspaces'
 import { useIncidentsEnvoi } from '@/features/incidents/incidentsEnvoi'
 import { accueil, ONGLETS } from '@/features/navigation/profils'
+import { useNomsAJour } from '@/features/noms-ministeres/useNomsAJour'
 import { seDeconnecter } from '@/features/session/actions'
 import { useCompteConnecte, usePrenomDeclare } from '@/features/session/contexte'
 import { adresseChangement } from '@/features/session/decisions'
@@ -23,6 +24,8 @@ export function MiseEnPageConnectee() {
   const espaces = useEspaces(compte.libelle)
   // Session en aal2 : la file des incidents d'envoi de cet espace peut partir (T76, lot C).
   useIncidentsEnvoi()
+  // Un nom de ministère corrigé arrive sur l'écran ouvert, sans recharger la page (T80).
+  useNomsAJour()
 
   async function deconnecter() {
     setDeconnexionEnCours(true)
