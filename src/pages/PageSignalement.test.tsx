@@ -152,8 +152,9 @@ describe('/signaler', () => {
       // Numéro anti-doublon (T76), tiré au premier envoi.
       p_cle: expect.stringMatching(/^[0-9a-f-]{36}$/) as string,
     })
-    // Jamais d'ajout direct, et plus aucune lecture : le suivi est sur « Mes signalements » (T77).
-    expect(faux.tables).toEqual(['compte'])
+    // Jamais d'ajout direct, et aucune lecture de signalement : le suivi est sur « Mes signalements »
+    // (T77). Un envoi relit seulement les noms des ministères, comme toute écriture (T80).
+    expect(faux.tables).toEqual(['compte', 'ministere'])
   })
 
   it('ministère : « Voir mes signalements » mène à /signalements, qui lit ses signalements', async () => {
