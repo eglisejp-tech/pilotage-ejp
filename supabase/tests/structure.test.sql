@@ -388,6 +388,8 @@ $$, $$ values
   ('modifier_mentions_serie', 2, false, true, false),
   ('retirer_serie', 1, false, true, false),
   ('creer_calcul', 7, false, true, false),
+  -- T81 : remplacer un calcul en gardant sa structure
+  ('remplacer_calcul', 4, false, true, false),
   ('creer_indicateur', 9, false, true, false),
   ('creer_indicateurs_prevus', 2, false, true, false),
   ('creer_point', 6, false, true, false),
@@ -436,7 +438,7 @@ $$, $$ values
   ('supprimer_session', 1, false, true, false),
   ('valider_indicateur', 3, false, true, false),
   ('verifier_libelle', 3, false, true, false)
-$$, 'les 68 fonctions de public : 53 de l''API (security invoker, authenticated) et 15 fonctions serveur des comptes (service_role), et elles seules');
+$$, 'les 70 fonctions de public : 55 de l''API(security invoker, authenticated) et 15 fonctions serveur des comptes (service_role), et elles seules');
 select bag_eq($$
   select p.proname::text collate "default" as nom, p.pronargs::int as arguments, p.prosecdef as definer,
          has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated,
@@ -462,6 +464,7 @@ $$, $$ values
   ('clore_signalement', 2, true, true, false),
   ('cloture_automatique_le', 1, false, true, false),
   ('communs_de_fiche', 0, true, true, false),
+  ('comptages_eglise_calcul', 0, true, true, false),
   ('comptages_evenements_mois', 1, false, true, false),
   ('compte_active', 1, false, false, false),
   ('compte_active_un_jour', 1, false, false, false),
@@ -505,6 +508,7 @@ $$, $$ values
   ('corriger_nom_ministere', 2, true, true, false),
   ('couper_ancienne_adresse', 1, false, false, false),
   ('creer_calcul', 7, true, true, false),
+  ('remplacer_calcul', 4, true, true, false),
   ('creer_indicateur', 9, true, true, false),
   ('creer_indicateurs_prevus', 2, true, true, false),
   ('creer_point', 6, true, true, false),

@@ -4,7 +4,12 @@
 // savent pas lequel des deux ils reçoivent.
 
 import type { FiltreTermes, LigneTerme } from '@/data/indicateursEcriture'
-import type { EntreeAjout, EntreeCalcul, EntreeCorrection } from '@/data/indicateursEcriture'
+import type {
+  EntreeAjout,
+  EntreeCalcul,
+  EntreeCorrection,
+  EntreeRemplacementCalcul,
+} from '@/data/indicateursEcriture'
 import type {
   LimitesIndicateurs,
   MotifRetraitChoisi,
@@ -29,6 +34,12 @@ export interface EcrituresIndicateurs {
     ministereId: string,
     entree: EntreeCalcul,
     remplaceId: string | null,
+  ) => Promise<void>
+  /** Remplace un calcul en gardant sa sorte, son rythme et la lecture de ses chiffres (T81). */
+  remplacerCalcul: (
+    ministereId: string,
+    remplaceId: string,
+    entree: EntreeRemplacementCalcul,
   ) => Promise<void>
   corriger: (ministereId: string, indicateurId: string, entree: EntreeCorrection) => Promise<void>
   /** Rend le nombre de calculs retirés avec l'indicateur. */

@@ -190,8 +190,10 @@ select results_eq($$
 $$, $$ values ('indicateur_id', 'uuid'), ('ministere_id', 'uuid'), ('calcul', 'text'), ('periode', 'date'),
               ('haut', 'bigint'), ('bas', 'bigint'), ('resultat', 'numeric'), ('annee_haut', 'bigint'),
               ('annee_bas', 'bigint'), ('annee_resultat', 'numeric'), ('annee_nb_periodes', 'integer'),
-              ('annee_nb_attendues', 'integer'), ('non_calcule_raison', 'text'), ('non_calcule_source_id', 'uuid') $$,
-  'v_calcul : colonnes et types du contrat');
+              ('annee_nb_attendues', 'integer'), ('non_calcule_raison', 'text'), ('non_calcule_source_id', 'uuid'),
+              ('ecart_pct', 'numeric'), ('annee_depart', 'date'), ('annee_ecart_pct', 'numeric'),
+              ('en_minutes', 'boolean'), ('non_calcule_periode', 'date') $$,
+  'v_calcul : colonnes et types du contrat, puis celles de L1');
 select results_eq($$
   select a.attname::text collate "default", format_type(a.atttypid, a.atttypmod) collate "default"
     from pg_attribute a where a.attrelid = 'public.v_usage_indicateurs'::regclass and a.attnum > 0 order by a.attnum
@@ -371,9 +373,11 @@ select results_eq($$
 $$, $$ values (null::numeric, 0, 'bas_nul'::text) $$, '« Non calculé » : le bas vaut 0');
 select is((select resultat from public.v_calcul where indicateur_id = (select moyenne from ind)), 0.8::numeric,
   'moyenne : 16 pour 20 = 0,8');
-select is((select count(*)::int from public.v_calcul
-            where indicateur_id in ((select diff from ind), (select decale from ind))), 0,
-  'les calculs étendus (différence, décalage) restent invisibles jusqu''au lot L1');
+select results_eq($$
+  select calcul, haut::int, bas::int, resultat from public.v_calcul
+   where indicateur_id in ((select diff from ind), (select decale from ind)) order by calcul
+$$, $$ values ('difference'::text, 16, 20, -4::numeric), ('taux', 16, 10, 160::numeric) $$,
+  'calculs étendus (L1) : 16 moins 20 = -4 ; 16 du mois sur 10 du mois d''avant = 160 %');
 select is((select count(*)::int from public.v_calcul
             where indicateur_id in ((select taux_attente from ind), (select taux_refus from ind))), 0,
   'un calcul à valider, ou dont une source est refusée, n''a aucune ligne : hors de tout calcul et de toute somme (T30)');

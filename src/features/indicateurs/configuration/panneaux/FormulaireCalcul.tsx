@@ -24,6 +24,8 @@ import { ChoixRadios } from '@/features/indicateurs/configuration/panneaux/Choix
 import type { ControleurPanneaux } from '@/features/indicateurs/configuration/panneaux/contexte'
 import { ErreurEnvoi } from '@/features/indicateurs/configuration/panneaux/ErreurEnvoi'
 import { useFermetureSaisie } from '@/features/saisie/fermetureSaisie'
+import { FormulaireRemplacementCalcul } from '@/features/indicateurs/configuration/panneaux/FormulaireRemplacementCalcul'
+import { gardeStructure } from '@/features/indicateurs/configuration/panneaux/structureCalcul'
 import { MessagesControle } from '@/features/indicateurs/configuration/panneaux/MessagesControle'
 import { NoteLimites } from '@/features/indicateurs/configuration/panneaux/NoteLimites'
 import {
@@ -99,6 +101,20 @@ export function FormulaireCalcul({ controleur, remplace }: Props) {
         message={textes.lectureTermes}
         erreur={textes.termesIllisibles}
         reessayer={() => void termes.refetch()}
+      />
+    )
+  }
+  if (
+    remplace !== undefined &&
+    remplace.calcul !== null &&
+    termes.data !== undefined &&
+    gardeStructure(remplace.calcul, termes.data)
+  ) {
+    return (
+      <FormulaireRemplacementCalcul
+        controleur={controleur}
+        remplace={{ ...remplace, calcul: remplace.calcul }}
+        termes={termes.data}
       />
     )
   }

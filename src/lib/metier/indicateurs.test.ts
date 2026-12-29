@@ -242,7 +242,7 @@ describe('ligne d’un calcul', () => {
         depuis: 'Depuis janvier',
       }),
     ).toBe(
-      `Taux de résolution : 80${F}% en septembre (16 sur 20). Depuis janvier : 78${F}% (9 mois sur 9).`,
+      `Taux de résolution : 80${F}% en septembre (16${F}sur${F}20). Depuis janvier : 78${F}% (9 mois sur 9).`,
     )
   })
 
@@ -252,7 +252,7 @@ describe('ligne d’un calcul', () => {
       `Sur l'année : 78${F}% (9 mois sur 9).`,
     )
     expect(phraseCalcul({ ...base, ligne: { ...ligneTaux, annee_resultat: null } })).toBe(
-      `Taux : 80${F}% en septembre (16 sur 20).`,
+      `Taux : 80${F}% en septembre (16${F}sur${F}20).`,
     )
     expect(
       phraseCalcul({
@@ -277,7 +277,7 @@ describe('ligne d’un calcul', () => {
           annee_resultat: null,
         },
       }),
-    ).toBe(`Panier moyen : 23,4${F}€ en septembre (1${F}240${F}€ pour 53).`)
+    ).toBe(`Panier moyen : 23,4${F}€ en septembre (1${F}240${F}€${F}pour${F}53).`)
   })
 
   it('moyenne en heure : sommes de minutes sans détail, jamais d’erreur', () => {
@@ -306,9 +306,9 @@ describe('ligne d’un calcul', () => {
       ligne: { ...ligneTaux, periode: '2026-12-01' },
       aujourdhui: '2027-01-05',
     }
-    expect(phraseCalcul(entree)).toContain(`80${F}% en décembre 2026 (16 sur 20).`)
+    expect(phraseCalcul(entree)).toContain(`80${F}% en décembre 2026 (16${F}sur${F}20).`)
     expect(phraseCalcul({ ...entree, aujourdhui: '2026-12-20' })).toContain(
-      `80${F}% en décembre (16 sur 20).`,
+      `80${F}% en décembre (16${F}sur${F}20).`,
     )
     expect(
       phraseCalcul({
@@ -332,7 +332,7 @@ describe('ligne d’un calcul', () => {
         unite: 'nombre',
         ligne: { ...ligneTaux, periode: '2026-09-27', annee_resultat: null },
       }),
-    ).toBe(`Taux : 80${F}% le dimanche 27 sept. (16 sur 20).`)
+    ).toBe(`Taux : 80${F}% le dimanche 27 sept. (16${F}sur${F}20).`)
   })
 
   it('un calcul sans résultat rend seulement le « Non calculé », avec sa source', () => {
@@ -371,6 +371,11 @@ describe('ligne d’un calcul', () => {
       annee_nb_attendues: 9,
       non_calcule_raison: null,
       non_calcule_source_id: null,
+      ecart_pct: null,
+      annee_depart: null,
+      annee_ecart_pct: null,
+      en_minutes: false,
+      non_calcule_periode: null,
     }
     expect(
       phraseCalcul({ libelle: 'Taux', nature: 'mois', unite: 'nombre', ligne: vue }),

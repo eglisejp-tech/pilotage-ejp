@@ -1817,11 +1817,35 @@ La personne responsable a décidé par écrit, le 7 octobre 2026, que le berger 
   3. **Rien ne dépend du nom** : saisies, indicateurs, points, sessions et comptes tiennent à l'identifiant du ministère ; la liste des prévus est liée par `private.ministere_modele` (T72), le nom ne sert qu'à la suggestion ; FIJ et Coordination se reconnaissent à leur `code`. Le libellé des comptes du ministère (« Ministère » suivi du nom) suit le nouveau nom.
   4. **Une ligne de journal** `ministere_nom_corrige`, « A corrigé le nom d'un ministère », détail `{"avant", "apres"}`. Elle se lit comme les autres lignes de comptes (ministère concerné, berger, conseil, administration de l'église, EJP Tech).
   5. **Pas d'Edge Function** : le nom n'est pas dans Auth, une fonction de la base suffit (modèle de `choisir_modele_prevus`, T72). La mise en ligne ne demande que la migration `20261213001916_nom_ministere.sql`, avant le site.
-- **Proposé, à valider** :
+- **Validé par la personne responsable le 28 décembre 2026**, sauf la mise à jour en direct :
   - FIJ et Coordination (liste de référence) gardent leur nom : la fonction refuse, le lien n'apparaît pas.
   - Un ministère désactivé se corrige aussi.
   - Le journal garde l'ancien et le nouveau nom : le nom d'un ministère n'est pas un texte libre, il s'affiche déjà partout.
-  - Les autres écrans lisent le nouveau nom à leur prochain chargement (pas de mise à jour en direct).
+  - Les autres écrans lisent le nouveau nom à leur prochain chargement (pas de mise à jour en direct). **Refusé le 28 décembre 2026** : la personne responsable veut une mise à jour en direct. À concevoir et à livrer à part ; d'ici là, le nom change au prochain chargement.
   - Textes nouveaux : lien « Corriger le nom » ; panneau « Corriger le nom de Social » ; « Nom actuel : Social » ; champ « Nouveau nom du ministère » ; « Le nom change partout. Les saisies, les indicateurs et les comptes restent. » ; bouton « Enregistrer le nom », « Correction en cours » ; « Saisissez un nom différent du nom actuel. » ; « Un ministère porte déjà ce nom. Choisissez un autre nom. » ; « Donnez un nom de 50 caractères au plus. » ; « Ce ministère fait partie de la liste de référence : son nom ne se corrige pas ici. » ; « Ce ministère est introuvable. Rechargez la page. » ; réussite « Nom corrigé : Action sociale. » ; journal « A corrigé le nom d'un ministère », « Intégration, ancien nom : Intégrations » ; incident « Corriger le nom d'un ministère ».
-- **Statut** : Décidé par la personne responsable le 13 décembre 2026 (le principe) ; textes et points ci-dessus : Proposé
+- **Statut** : Décidé par la personne responsable le 13 décembre 2026 (le principe) et le 28 décembre 2026 (les textes et les points ci-dessus) ; mise à jour en direct des autres écrans : à concevoir
 - **BRIEF** : section 6 (journal, « Nom d'un ministère corrigé »), section 7 (matrice), section 9 (écran 13) ; `docs/reference/maquettes/LISEZMOI.md` (13, « Corriger le nom »)
+
+## Décisions de la personne responsable du 28 décembre 2026 sur les calculs étendus
+
+### T81. Calculs étendus sur la fiche (X9, lot L1)
+
+- **Date** : 28 décembre 2026 (réponses de la personne responsable aux questions Q1 à Q10 du plan de L1)
+- **Sujet** : les calculs étendus (différence, somme, évolution, taux décalés ou fondés sur les événements) existent dans la base depuis la vague 1, mais la fiche ne les montrait pas (P34, X9).
+- **Décision** :
+  1. **L1 se fait maintenant** (Q1), avec l'agrégat « fin de mois » ; L4 reprendra cette lecture.
+  2. **Somme des dimanches d'un mois** (Q2) : complète, ou « Non calculé » en nommant le premier dimanche sans saisie. Jamais une somme partielle.
+  3. **Évolution d'un indicateur du mois, sur l'année** (Q3) : la dernière période comparée à la première de l'année qui a une valeur, nommée (« Depuis mars : +120 »).
+  4. **Évolution sur la période** (Q4) : sans la période précédente, « Non calculé » ; si elle vaut 0, l'écart en nombre, sans pourcentage.
+  5. **Écart entre deux heures** (Q5) : en minutes de retard ou d'avance, avec une moyenne sur l'année, jamais une somme.
+  6. **Comptages d'événements** (Q6) : ceux de toute l'église, sur la fiche de Coordination seulement ; lus par Coordination et par les profils qui lisent tout. Pour un autre ministère, le calcul n'a pas de ligne.
+  7. **Colonnes en plus dans la même vue** (Q8) : `v_calcul` garde ses 14 colonnes et en gagne cinq (`ecart_pct`, `annee_depart`, `annee_ecart_pct`, `en_minutes`, `non_calcule_periode`), et une raison, `precedent_non_saisi`.
+  8. **« Remplacer le calcul » accepte les trois nouvelles sortes** (Q10), par une fonction nouvelle, `remplacer_calcul(p_remplace_id, p_libelle, p_definition, p_sources)`, réservée à EJP Tech : le remplaçant garde la sorte, le rythme, l'unité, la part, les décalages et les comptages. Le nom, la définition et les chiffres changent, chacun pour un chiffre du même rythme et du même type de nombre. `creer_calcul` ne change pas.
+- **Constaté en route** : le panneau ne savait garder que deux chiffres. Remplacer un taux à trois chiffres, décalé ou fondé sur un comptage (« Taux de perte », « Réalisation des événements ») en aurait changé le sens. Ces taux passent aussi par `remplacer_calcul`.
+- **Proposé** :
+  - « Ajouter un calcul » reste au taux et à la moyenne : une différence, une somme ou une évolution nouvelle s'ajoute par le catalogue.
+  - Textes de la fiche (Q9, à valider à la relecture de l'écran) : « 7 min de retard », « 3 min d'avance », « À l'heure » ; « En moyenne sur l'année : 7 min de retard » ; « Septembre 2026 (12 contre 8, +50 %) » ; « Septembre 2026 (12 moins 15) » ; « Aucune saisie de « Nouveaux arrivants » pour le dimanche 6 sept. ».
+  - Textes du panneau : « Chiffre de départ », « Chiffre à retirer », « Chiffre à additionner 1 », « Chiffre suivi » ; « La somme des dimanches du mois. », « La valeur à la fin du mois. », « Lu 1 mois plus tôt. » ; « Sorte de calcul », « Elle reste celle du calcul remplacé. » ; « Compté par l'outil dans les événements de l'église : il ne se change pas. »
+- **À faire avant la mise en ligne** (Q7) : la personne responsable vérifie, sur l'écran Indicateurs, que l'ancienne « Part des événements à l'heure » de Coordination est bien retirée en production (T68). Encore active, L1 la ferait apparaître sur la fiche.
+- **Statut** : Décidé par la personne responsable le 28 décembre 2026 ; textes : Proposé
+- **BRIEF** : section 3 (calculs), section 6 (vues et fonctions), section 7 (matrice)

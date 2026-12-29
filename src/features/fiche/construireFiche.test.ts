@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  lecturesExempleFiche,
-  RAISON_HAUT_DEPASSE_BAS,
-  SOCIAL,
-} from '@/features/fiche/apercu/exemplesFiche'
+import { lecturesExempleFiche, SOCIAL } from '@/features/fiche/apercu/exemplesFiche'
 import { construireFiche, construirePointsFiche } from '@/features/fiche/construireFiche'
 import type { LecturesFiche } from '@/features/fiche/construireFiche'
 import type { LigneIndicateurFiche, ProfilFiche } from '@/features/fiche/modeleFiche'
@@ -154,6 +150,7 @@ describe('construireFiche : indicateurs propres', () => {
       'Actions sociales',
       'Bénéficiaires (passages)',
       'Collectes organisées',
+      'Évolution des fonds levés',
       'Fonds levés',
       'Montant moyen par action',
       'Part des actions en partenariat',
@@ -209,7 +206,7 @@ describe('construireFiche : indicateurs propres', () => {
     expect(ligne(donnees, 'Taux de passages orientés')).toMatchObject({
       calcul: true,
       valeur: { etat: 'saisie', texte: '80', unite: '%' },
-      detail: 'Septembre 2026 (16 sur 20)',
+      detail: 'Septembre 2026 (16\u00a0sur\u00a020)',
       somme: { texte: "Sur l'année : 78\xa0%", completude: '2 mois sur 2' },
     })
     expect(ligne(donnees, 'Montant moyen par action')).toMatchObject({
@@ -221,10 +218,80 @@ describe('construireFiche : indicateurs propres', () => {
       valeur: { etat: 'non_calcule', texte: 'Non calculé, à vérifier' },
       detail: 'Septembre 2026 : 5 pour un total de 3. Vérifiez les deux chiffres saisis.',
     })
-    expect(RAISON_HAUT_DEPASSE_BAS).toBe('haut_depasse_bas')
   })
 
-  it('un calcul étendu absent de v_calcul n’a pas de ligne', () => {
+  it('calculs étendus : différence, somme, évolution et écart d’heures', () => {
+    const lectures = lecturesExempleFiche(false)
+    const taux = lectures.calculs.find((c) => c.calcul === 'taux' && c.resultat !== null)
+    if (taux === undefined) throw new Error('taux d’exemple absent')
+    const lire = (champs: Partial<typeof taux>) =>
+      ligne(berger({ ...lectures, calculs: [{ ...taux, ...champs }] }), 'Taux de passages orientés')
+    expect(
+      lire({ calcul: 'difference', haut: 12, bas: 15, resultat: -3, annee_resultat: 20 }),
+    ).toMatchObject({
+      valeur: { etat: 'saisie', texte: '−3', unite: null },
+      detail: 'Septembre 2026 (12\u00a0moins\u00a015)',
+      somme: { texte: "Sur l'année : 20", completude: '2 mois sur 2' },
+    })
+    expect(lire({ calcul: 'somme', haut: 7, bas: null, resultat: 7 })).toMatchObject({
+      valeur: { texte: '7' },
+      detail: 'Septembre 2026',
+    })
+    const evolution = {
+      calcul: 'evolution',
+      haut: 12,
+      bas: 8,
+      resultat: 4,
+      ecart_pct: 50,
+      annee_depart: '2026-03-01',
+      annee_resultat: 6,
+      annee_ecart_pct: 100,
+      annee_nb_periodes: null,
+      annee_nb_attendues: null,
+    } as const
+    expect(lire(evolution)).toMatchObject({
+      valeur: { texte: '+4' },
+      detail: 'Septembre 2026 (12\u00a0contre\u00a08, +50\u00a0%)',
+      somme: { texte: 'Depuis mars : +6 (+100\u00a0%)', completude: null },
+    })
+    // Une période précédente à 0 : l'écart, sans pourcentage ; pas de départ : pas de ligne d'année.
+    expect(
+      lire({ ...evolution, bas: 0, resultat: 12, ecart_pct: null, annee_depart: null }),
+    ).toMatchObject({ detail: 'Septembre 2026 (12\u00a0contre\u00a00)', somme: null })
+    expect(
+      lire({ calcul: 'difference', en_minutes: true, haut: 607, bas: 600, resultat: 7 }),
+    ).toMatchObject({ valeur: { texte: '7 min de retard' }, detail: 'Septembre 2026' })
+    expect(
+      lire({ calcul: 'difference', en_minutes: true, resultat: 0, annee_resultat: -2.6 }).somme,
+    ).toEqual({ texte: "En moyenne sur l'année : 3 min d'avance", completude: '2 mois sur 2' })
+  })
+
+  it('« Non calculé » nomme la saisie qui manque : le dimanche, ou le mois d’avant', () => {
+    const lectures = lecturesExempleFiche(false)
+    const source = lectures.suivi.find((s) => s.libelle === 'Collectes organisées')
+    if (source === undefined) throw new Error('source d’exemple absente')
+    const detail = (nature: 'dimanche' | 'mois', manquante: string) =>
+      ligne(
+        berger({
+          ...lectures,
+          suivi: lectures.suivi.map((s) => (s === source ? { ...s, nature } : s)),
+          calculs: lectures.calculs.map((c) =>
+            c.non_calcule_raison === 'source_non_saisie'
+              ? { ...c, non_calcule_periode: manquante }
+              : c,
+          ),
+        }),
+        'Montant moyen par action',
+      ).detail
+    expect(detail('dimanche', '2026-09-06')).toBe(
+      'Aucune saisie de « Collectes organisées » pour le dimanche 6 sept.',
+    )
+    expect(detail('mois', '2026-08-01')).toBe(
+      'Aucune saisie de « Collectes organisées » pour août.',
+    )
+  })
+
+  it('un calcul absent de v_calcul n’a pas de ligne', () => {
     const lectures = lecturesExempleFiche(false)
     const donnees = berger({ ...lectures, calculs: [] })
     const libelles = donnees.sections.flatMap((s) => s.lignes).map((l) => l.libelle)

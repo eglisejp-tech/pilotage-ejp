@@ -55,7 +55,7 @@ Un chiffre calculé n'est jamais saisi. L'outil le tire des chiffres saisis par 
 - **Taux** : un chiffre divisé par un autre, affiché en pourcentage. Sur l'année, l'outil divise la somme des chiffres du haut par la somme des chiffres du bas, sur les périodes où les deux existent. Jamais une moyenne de pourcentages.
 - **Plafonné à 100 %** : si le résultat devait dépasser 100 %, l'outil affiche « Non calculé, à vérifier » (décision P49 : jamais un 100 % plafonné) plutôt qu'un pourcentage au-dessus de 100 %. Quatre taux de même nature, ajoutés par EJP Tech (Réalisation des événements, Taux de participation de Kumi et d'Eagles, Taux de présence de Prodiges Junior), suivent la même règle sans que leur définition le dise : 18 parts en tout (19 avant T68, qui retire la part des événements à l'heure : la ponctualité se calcule sur les heures des événements).
 - **Non calculé** : l'outil affiche aussi « Non calculé » quand le chiffre du bas manque ou vaut 0.
-- **Rien, affiché plus tard** : le calcul sera visible dans les 4 semaines qui suivent l'ouverture. Les chiffres qui le nourrissent se saisissent dès le premier jour, rien n'est perdu.
+- **Rien, affiché plus tard** : le calcul sera visible dans les 4 semaines qui suivent l'ouverture. Les chiffres qui le nourrissent se saisissent dès le premier jour, rien n'est perdu. Les calculs (taux, différence, somme, évolution) arrivent sur la fiche avec le lot L1 (T81) ; les graphiques viennent ensuite.
 
 ### Aucune donnée personnelle
 

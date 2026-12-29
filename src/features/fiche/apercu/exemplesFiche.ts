@@ -61,6 +61,7 @@ const TAUX = 'a0000000-0000-4000-8000-000000000007'
 const PART = 'a0000000-0000-4000-8000-000000000008'
 const MOYENNE = 'a0000000-0000-4000-8000-000000000009'
 const COLIS = 'a0000000-0000-4000-8000-000000000010'
+const EVOLUTION = 'a0000000-0000-4000-8000-000000000011'
 
 type Mesure = LigneVue<'v_mesure_periode'>
 
@@ -216,6 +217,13 @@ function suiviSocial(): Suivi[] {
       calcul: 'moyenne',
     }),
     suivi({
+      indicateur_id: EVOLUTION,
+      libelle: 'Évolution des fonds levés',
+      nature: 'mois',
+      unite: 'euros',
+      calcul: 'evolution',
+    }),
+    suivi({
       indicateur_id: COLIS,
       libelle: 'Colis distribués',
       nature: 'mois',
@@ -226,9 +234,6 @@ function suiviSocial(): Suivi[] {
 }
 
 type Calcul = LigneVue<'v_calcul'>
-
-/** `haut_depasse_bas`, telle que la base la rend (P49), absente du type de `v_calcul` (E1). */
-export const RAISON_HAUT_DEPASSE_BAS = 'haut_depasse_bas' as unknown as Calcul['non_calcule_raison']
 
 function calcul(ligne: Partial<Calcul> & Pick<Calcul, 'indicateur_id' | 'calcul'>): Calcul {
   return {
@@ -244,6 +249,11 @@ function calcul(ligne: Partial<Calcul> & Pick<Calcul, 'indicateur_id' | 'calcul'
     annee_nb_attendues: null,
     non_calcule_raison: null,
     non_calcule_source_id: null,
+    ecart_pct: null,
+    annee_depart: null,
+    annee_ecart_pct: null,
+    en_minutes: false,
+    non_calcule_periode: null,
     ...ligne,
   }
 }
@@ -261,17 +271,34 @@ const CALCULS: Calcul[] = [
     annee_nb_periodes: 2,
     annee_nb_attendues: 2,
   }),
-  // Une part dont le haut dépasse le bas : « Non calculé, à vérifier » (P49). Le type de `v_calcul`
-  // (E1) ne nomme pas encore cette raison, que B4 a ajoutée à la vue.
-  {
-    ...calcul({ indicateur_id: PART, calcul: 'taux', haut: 5, bas: 3 }),
-    non_calcule_raison: RAISON_HAUT_DEPASSE_BAS,
-  },
+  // Une part dont le haut dépasse le bas : « Non calculé, à vérifier » (P49).
+  calcul({
+    indicateur_id: PART,
+    calcul: 'taux',
+    haut: 5,
+    bas: 3,
+    non_calcule_raison: 'haut_depasse_bas',
+  }),
   calcul({
     indicateur_id: MOYENNE,
     calcul: 'moyenne',
     non_calcule_raison: 'source_non_saisie',
     non_calcule_source_id: COLLECTES,
+  }),
+  // Calcul étendu (L1), d'après « Fonds levés » (1 250 € en septembre, 800 € en août, premier mois) :
+  // la période précédente, puis le départ nommé de l'année.
+  calcul({
+    indicateur_id: EVOLUTION,
+    calcul: 'evolution',
+    haut: 1250,
+    bas: 800,
+    resultat: 450,
+    ecart_pct: 56.25,
+    annee_haut: 1250,
+    annee_bas: 800,
+    annee_resultat: 450,
+    annee_depart: '2026-08-01',
+    annee_ecart_pct: 56.25,
   }),
 ]
 

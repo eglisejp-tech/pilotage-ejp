@@ -34,6 +34,8 @@ export const MESSAGES_ECRITURE = {
   type: 'Choisissez un taux ou une moyenne.',
   haut: 'Choisissez le chiffre du haut.',
   bas: 'Choisissez le chiffre du bas.',
+  source: 'Choisissez un chiffre.',
+  sourceDejaPrise: 'Choisissez un autre chiffre : celui-ci est déjà pris.',
   distincts: 'Choisissez deux chiffres différents du même ministère.',
   partTaux: 'Seul un taux peut être une part.',
   motif: 'Choisissez le motif du retrait.',
@@ -134,6 +136,22 @@ export const schemaCalcul = z
 export type EntreeCalcul = z.input<typeof schemaCalcul>
 export type Calcul = z.output<typeof schemaCalcul>
 
+/**
+ * Remplacement d'un calcul en gardant sa structure (T81) : le nom, la définition et un indicateur
+ * par terme, dans l'ordre des termes. `null` : un comptage d'événements, qui reste celui de
+ * l'ancien calcul.
+ */
+export const schemaRemplacementCalcul = z.object({
+  libelle: schemaLibelle,
+  definition: schemaDefinition,
+  sources: z
+    .array(z.uuid({ error: MESSAGES_ECRITURE.source }).nullable())
+    .min(1)
+    .max(4),
+})
+export type EntreeRemplacementCalcul = z.input<typeof schemaRemplacementCalcul>
+export type RemplacementCalcul = z.output<typeof schemaRemplacementCalcul>
+
 /** Motifs de retrait qu'un écran envoie (liste fermée de 4.6), avec leur libellé à l'écran. */
 export const MOTIFS_RETRAIT: ReadonlyArray<{ code: MotifRetraitChoisi; libelle: string }> = [
   { code: 'plus_suivi', libelle: "N'est plus suivi" },
@@ -198,6 +216,27 @@ export async function ajouterCalcul(
       p_bas_id: calcul.basId,
       p_remplace_id: remplaceId === null ? null : schemaIdentifiant.parse(remplaceId),
       p_part: calcul.part ?? null,
+    }),
+  )
+  if (error) throw error
+  return data
+}
+
+/**
+ * Remplace un calcul en gardant sa structure (`remplacer_calcul`, T81) : l'ancien est retiré dans la
+ * même transaction. Rend l'identifiant du nouveau calcul.
+ */
+export async function remplacerCalcul(
+  remplaceId: string,
+  entree: EntreeRemplacementCalcul,
+): Promise<string> {
+  const calcul = schemaRemplacementCalcul.parse(entree)
+  const { data, error } = await envoyer('rpc/remplacer_calcul', () =>
+    supabase().rpc('remplacer_calcul', {
+      p_remplace_id: schemaIdentifiant.parse(remplaceId),
+      p_libelle: calcul.libelle,
+      p_definition: calcul.definition,
+      p_sources: calcul.sources,
     }),
   )
   if (error) throw error
@@ -273,15 +312,20 @@ export async function lireLimites(ministereId: string): Promise<LimitesIndicateu
   return limites
 }
 
-/** Un terme d'un calcul : le calcul, sa source et le rôle de la source (haut ou bas). */
-export type LigneTerme = Pick<LigneTable<'indicateur_terme'>, 'calcul_id' | 'source_id' | 'role'>
+/** Un terme d'un calcul : le calcul, sa place, son rôle, sa source (ou son comptage) et sa lecture. */
+export type LigneTerme = Pick<
+  LigneTable<'indicateur_terme'>,
+  'calcul_id' | 'ordre' | 'role' | 'source_id' | 'comptage' | 'agregat' | 'decalage'
+>
 
 /** Termes d'un calcul (`calculId`) ou calculs qui se servent d'une source (`sourceId`). */
 export type FiltreTermes = { calculId: string } | { sourceId: string }
 
 /** Lit les termes d'un calcul, ou les calculs qui dépendent d'un indicateur (un seul filtre). */
 export async function lireTermes(filtre: FiltreTermes): Promise<LigneTerme[]> {
-  const requete = supabase().from('indicateur_terme').select('calcul_id, source_id, role')
+  const requete = supabase()
+    .from('indicateur_terme')
+    .select('calcul_id, ordre, role, source_id, comptage, agregat, decalage')
   const { data, error } =
     'calculId' in filtre
       ? await requete.eq('calcul_id', schemaIdentifiant.parse(filtre.calculId))

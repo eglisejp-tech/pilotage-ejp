@@ -37,7 +37,7 @@ export type EtatIndicateur = 'en_attente' | 'actif' | 'retire'
 /** Un commun n'a pas de ministère ; `eglise` : créé par l'administration ou EJP Tech. */
 export type OrigineIndicateur = 'commun' | 'eglise' | 'ministere'
 
-/** Calcul déclaré ; seuls `taux` et `moyenne` se lisent avant le lot L1 (`v_calcul`). */
+/** Calcul déclaré, lu dans `v_calcul`. */
 export type CalculIndicateur = 'taux' | 'moyenne' | 'difference' | 'somme' | 'evolution'
 
 /** Motifs de retrait : choisis, posés par la base, ou réservés (contrat, section 4). */
@@ -75,7 +75,8 @@ export type AgregatTerme = 'periode' | 'somme_dimanches_du_mois' | 'fin_de_mois'
 export type EtatValeur = 'saisi' | 'non_saisi' | 'jamais_saisi'
 
 /** Pourquoi un calcul ne se calcule pas (`v_calcul.non_calcule_raison`). */
-export type RaisonNonCalcule = 'source_non_saisie' | 'bas_nul'
+export type RaisonNonCalcule =
+  'source_non_saisie' | 'precedent_non_saisi' | 'bas_nul' | 'haut_depasse_bas'
 
 export type ObjetDemande = 'ajout' | 'correction'
 export type DecisionValidation = 'valide' | 'refuse'
@@ -310,11 +311,11 @@ export type VuesIndicateurs = {
     attente_jours: number | null
     retire_le: string | null
   }>
-  /** Taux et moyennes de deux indicateurs saisis (V1). */
+  /** Calculs de la fiche : taux, moyenne, différence, somme et évolution (L1). */
   v_calcul: Vue<{
     indicateur_id: string
     ministere_id: string
-    calcul: 'taux' | 'moyenne'
+    calcul: CalculIndicateur
     /** Dernière période finie. */
     periode: string
     haut: number | null
@@ -330,6 +331,15 @@ export type VuesIndicateurs = {
     non_calcule_raison: RaisonNonCalcule | null
     /** La source qui manque. */
     non_calcule_source_id: string | null
+    /** Évolution : écart en pour cent, null si la période précédente vaut 0. */
+    ecart_pct: number | null
+    /** Évolution du mois : première période de l'année qui a une valeur. */
+    annee_depart: string | null
+    annee_ecart_pct: number | null
+    /** Différence de deux heures : le résultat est un écart en minutes, signé. */
+    en_minutes: boolean
+    /** Le dimanche ou le mois dont la saisie manque. */
+    non_calcule_periode: string | null
   }>
   /** Jamais une valeur : administration et EJP Tech seulement. */
   v_usage_indicateurs: Vue<{
@@ -469,6 +479,20 @@ export type FonctionsIndicateurs = {
       p_remplace_id: string | null
       /** P49 : part du calcul ; omise, celle du calcul remplacé (sinon faux). */
       p_part?: boolean | null
+    }
+    Returns: string
+  }
+  /**
+   * Remplace un calcul en gardant sa structure (T81) : sorte, rythme, unité, part, et pour chaque
+   * terme son rôle, son agrégat, son décalage et son comptage. EJP Tech seul, en aal2.
+   */
+  remplacer_calcul: {
+    Args: {
+      p_remplace_id: string
+      p_libelle: string
+      p_definition: string
+      /** Un indicateur par terme, dans l'ordre des termes ; null pour un comptage d'événements. */
+      p_sources: (string | null)[]
     }
     Returns: string
   }

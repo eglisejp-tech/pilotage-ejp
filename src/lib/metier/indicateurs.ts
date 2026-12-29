@@ -17,6 +17,7 @@ import type {
 import { formaterJourCourt, formaterJourSemaine, nomDuMois } from './dates'
 import type { DateIso } from './dates'
 import { dernierMoisPermis, estMois, premierMoisPermis } from './periodes'
+import { formaterMinutes } from './ponctualite'
 import { formaterPourcentage, NON_CALCULE } from './pourcentage'
 import {
   accorder,
@@ -178,7 +179,9 @@ const formatDecimal = new Intl.NumberFormat('fr-FR', {
 
 /**
  * Résultat d'un calcul écrit : un taux en pour cent entier (« 80 % »), une moyenne à une décimale
- * avec l'unité de son haut (« 23,4 € », « 1,5 jour », « 20 h 30 »).
+ * avec l'unité de son haut (« 23,4 € », « 1,5 jour », « 20 h 30 »). Une somme et une différence
+ * gardent l'unité de leurs chiffres (« 120 € », « −35 € ») ; une évolution porte toujours son
+ * signe (« +120 », « −8 »). Un écart d'heures s'écrit avec `formaterEcartMinutes`.
  */
 export function formaterResultatCalcul(
   calcul: CalculIndicateur,
@@ -186,6 +189,8 @@ export function formaterResultatCalcul(
   unite: UniteIndicateur,
 ): string {
   if (calcul === 'taux') return formaterPourcentage(Math.round(resultat))
+  if (calcul === 'somme' || calcul === 'difference') return formaterValeur(resultat, unite)
+  if (calcul === 'evolution') return avecSigne(resultat, formaterValeur(resultat, unite))
   // La moyenne de valeurs valides reste entre 0 et 1439 ; la borne protège la fiche d'une donnée
   // hors limites, qui ferait lever `formaterHeureEnMinutes`.
   if (unite === 'heure') return formaterHeureEnMinutes(Math.min(1439, Math.round(resultat)))
@@ -197,12 +202,35 @@ export function formaterResultatCalcul(
   return decimal
 }
 
+function avecSigne(valeur: number, texte: string): string {
+  return valeur > 0 ? `+${texte}` : texte
+}
+
+/** Écart d'une évolution en pour cent : « +50 % », « −8 % », « 0 % ». */
+export function formaterEcartPourcentage(ecart: number): string {
+  return avecSigne(ecart, `${nombre(ecart)}${ESPACE_INSECABLE}%`)
+}
+
+/** Écart entre deux heures : « 7 min de retard », « 3 min d'avance », « À l'heure ». Proposé (T81). */
+export function formaterEcartMinutes(minutes: number): string {
+  const arrondi = Math.round(minutes)
+  if (arrondi === 0) return "À l'heure"
+  return arrondi > 0
+    ? `${formaterMinutes(arrondi)} de retard`
+    : `${formaterMinutes(-arrondi)} d'avance`
+}
+
 /** Ce que le texte du « Non calculé » doit savoir. */
 export interface EntreeNonCalcule {
   raison: RaisonNonCalcule | null
   nature: NatureIndicateur
   /** Dernière période finie du calcul (`v_calcul.periode`). */
   periode: DateIso
+  /**
+   * La saisie qui manque, si ce n'est pas celle de la période du calcul : un dimanche du mois, un
+   * mois d'avant (`v_calcul.non_calcule_periode`).
+   */
+  manque?: { periode: DateIso; nature: NatureIndicateur } | null
   /** Libellé de la source qui manque (`v_calcul.non_calcule_source_id`), s'il est connu. */
   libelleSource?: string | null
   /** Jour de Paris (`v_semaine.aujourdhui`) : un mois d'une autre année porte son année. */
@@ -222,10 +250,13 @@ export interface EntreeNonCalcule {
 export function texteNonCalcule(entree: EntreeNonCalcule): string {
   const quand = quandPeriode(entree.periode, entree.nature, entree.aujourdhui)
   const source = entree.libelleSource ? `« ${entree.libelleSource} »` : null
-  if (entree.raison === 'source_non_saisie') {
+  if (entree.raison === 'source_non_saisie' || entree.raison === 'precedent_non_saisi') {
+    const manquante = entree.manque
+      ? quandPeriode(entree.manque.periode, entree.manque.nature, entree.aujourdhui)
+      : quand
     return source
-      ? terminerPhrase(`${NON_CALCULE} : aucune saisie de ${source} pour ${quand}`)
-      : terminerPhrase(`${NON_CALCULE} : une saisie de ${quand} manque`)
+      ? terminerPhrase(`${NON_CALCULE} : aucune saisie de ${source} pour ${manquante}`)
+      : terminerPhrase(`${NON_CALCULE} : une saisie de ${manquante} manque`)
   }
   if (entree.raison === 'bas_nul') {
     return source
@@ -308,14 +339,27 @@ export function phraseCalcul(entree: EntreeCalcul): string {
  * personne ne lirait. La date du bas « à ce jour » de plus de 30 jours n'est pas écrite : `v_calcul`
  * ne l'expose pas (point ouvert, B2).
  */
-function detailCalcul(
+export function detailCalcul(
   calcul: CalculIndicateur,
   haut: number,
   bas: number,
   unite: UniteIndicateur,
+  ecartPct: number | null = null,
 ): string {
-  if (unite === 'heure') return ''
+  if (unite === 'heure' || calcul === 'somme') return ''
+  if (calcul === 'difference') {
+    return ` (${lier(formaterValeur(haut, unite), 'moins', formaterValeur(bas, unite))})`
+  }
+  if (calcul === 'evolution') {
+    const pourcentage = ecartPct === null ? '' : `, ${formaterEcartPourcentage(ecartPct)}`
+    return ` (${lier(formaterValeur(haut, unite), 'contre', formaterValeur(bas, unite))}${pourcentage})`
+  }
   const lienDuHaut = calcul === 'taux' ? 'sur' : 'pour'
   const hautEcrit = calcul === 'taux' ? nombre(haut) : formaterValeur(haut, unite)
-  return ` (${hautEcrit} ${lienDuHaut} ${nombre(bas)})`
+  return ` (${lier(hautEcrit, lienDuHaut, nombre(bas))})`
+}
+
+/** Deux nombres et leur lien, qui restent sur la même ligne : « 16 sur 20 ». */
+export function lier(haut: string, lien: string, bas: string): string {
+  return `${haut}${ESPACE_INSECABLE}${lien}${ESPACE_INSECABLE}${bas}`
 }

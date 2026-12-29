@@ -12,6 +12,7 @@ import type {
   MinistereConfiguration,
 } from '@/data/indicateursConfiguration'
 import type { LigneTerme } from '@/data/indicateursEcriture'
+import { termeSimple } from '@/features/indicateurs/configuration/apercu/simulation'
 import type { LecturesConfiguration } from '@/features/indicateurs/configuration/construire'
 
 export const ID_COMMUNICATION = '10000000-0000-4000-8000-000000000001'
@@ -354,8 +355,5 @@ export function termesExemple(lectures: LecturesConfiguration): LigneTerme[] {
   const haut = trouver('Visuels livrés')
   const bas = trouver('Demandes reçues')
   if (calcul === undefined || haut === undefined || bas === undefined) return []
-  return [
-    { calcul_id: calcul, source_id: haut, role: 'haut' },
-    { calcul_id: calcul, source_id: bas, role: 'bas' },
-  ]
+  return [termeSimple(calcul, 1, 'haut', haut), termeSimple(calcul, 2, 'bas', bas)]
 }

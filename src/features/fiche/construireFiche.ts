@@ -11,13 +11,7 @@ import type { IndicateurCommun } from '@/data/eglise'
 import type { MinistereFiche, PointsFiche, SensibleFiche } from '@/data/fiche'
 import type { MinistereListe } from '@/data/ministeres'
 import type { AuteurTraitement } from '@/data/pointsListe'
-import type {
-  LigneTable,
-  LigneVue,
-  NatureIndicateur,
-  RaisonNonCalcule,
-  UniteIndicateur,
-} from '@/lib/base'
+import type { LigneTable, LigneVue, NatureIndicateur, UniteIndicateur } from '@/lib/base'
 import type {
   AidesLigne,
   CaseRepartition,
@@ -64,11 +58,15 @@ import { ecartMinistere } from '@/lib/metier/ecarts'
 import type { Comparaison } from '@/lib/metier/ecarts'
 import { fraicheur, joursDepuis, libelleMiseAJour } from '@/lib/metier/fraicheur'
 import {
+  detailCalcul,
+  formaterEcartMinutes,
+  formaterEcartPourcentage,
   formaterResultatCalcul,
   libelleCompletudePeriodes,
   regrouperParRythme,
   retires as retiresRanges,
   texteNonCalcule,
+  lier,
 } from '@/lib/metier/indicateurs'
 import { libelleDepuisMois, libelleMois, libelleMoisEnCours, moisDe } from '@/lib/metier/periodes'
 import { phraseDeLaFiche } from '@/lib/metier/phrases'
@@ -543,15 +541,24 @@ function quandCalcul(nature: NatureIndicateur, periode: DateIso): string {
   return `Le ${formaterJourCourt(periode)}`
 }
 
-/** Raison du « Non calculé », avec `haut_depasse_bas` (P49, ajouté par B4 à `v_calcul`). */
-type RaisonLue = RaisonNonCalcule | 'haut_depasse_bas'
+/** Résultat écrit d'un calcul autre qu'un taux : un écart d'heures se lit en minutes (L1). */
+function resultatEcrit(
+  calcul: LigneVue<'v_calcul'>,
+  resultat: number,
+  unite: UniteIndicateur,
+): string {
+  return calcul.en_minutes
+    ? formaterEcartMinutes(resultat)
+    : formaterResultatCalcul(calcul.calcul, resultat, unite)
+}
 
-/**
- * La raison telle que la base la rend : le type de `v_calcul` (E1) ne nomme pas encore
- * `haut_depasse_bas`, que B4 a ajoutée. La fonction élargit le type sans rien convertir.
- */
-function raisonLue(calcul: LigneVue<'v_calcul'>): RaisonLue | null {
-  return calcul.non_calcule_raison
+/** Les deux nombres du calcul, entre parenthèses ; rien pour une somme ou un écart d'heures. */
+function termesEcrits(calcul: LigneVue<'v_calcul'>, unite: UniteIndicateur): string {
+  const { haut, bas } = calcul
+  if (haut === null || bas === null || unite === 'heure' || calcul.en_minutes) return ''
+  if (calcul.calcul === 'taux') return ` (${lier(nombre(haut), 'sur', nombre(bas))})`
+  if (calcul.calcul === 'moyenne') return ` (${lier(nombre(haut), 'pour', nombre(bas))})`
+  return detailCalcul(calcul.calcul, haut, bas, unite, calcul.ecart_pct)
 }
 
 const NON_CALCULE_A_VERIFIER = 'Non calculé, à vérifier'
@@ -561,7 +568,7 @@ function ligneCalcul(
   ligne: LigneSuivi,
   calcul: LigneVue<'v_calcul'>,
 ): LigneIndicateurFiche {
-  const raison = raisonLue(calcul)
+  const raison = calcul.non_calcule_raison
   const quand = quandCalcul(ligne.nature, calcul.periode)
   let valeur: ValeurFiche
   let detail: string
@@ -571,14 +578,10 @@ function ligneCalcul(
         ? { etat: 'saisie', texte: nombre(Math.round(calcul.resultat)), unite: '%' }
         : {
             etat: 'saisie',
-            texte: formaterResultatCalcul(calcul.calcul, calcul.resultat, ligne.unite),
+            texte: resultatEcrit(calcul, calcul.resultat, ligne.unite),
             unite: null,
           }
-    const avecTermes =
-      calcul.haut !== null && calcul.bas !== null && ligne.unite !== 'heure'
-        ? ` (${nombre(calcul.haut)} ${calcul.calcul === 'taux' ? 'sur' : 'pour'} ${nombre(calcul.bas)})`
-        : ''
-    detail = `${quand}${avecTermes}`
+    detail = `${quand}${termesEcrits(calcul, ligne.unite)}`
   } else if (raison === 'haut_depasse_bas') {
     valeur = { etat: 'non_calcule', texte: NON_CALCULE_A_VERIFIER }
     detail =
@@ -596,6 +599,13 @@ function ligneCalcul(
         raison,
         nature: ligne.nature,
         periode: calcul.periode,
+        manque:
+          calcul.non_calcule_periode === null
+            ? null
+            : {
+                periode: calcul.non_calcule_periode,
+                nature: source?.nature === 'dimanche' ? 'dimanche' : ligne.nature,
+              },
         libelleSource: source?.libelle ?? null,
         aujourdhui: contexte.lectures.semaine.aujourdhui,
       }),
@@ -624,6 +634,18 @@ function sommeCalcul(
   unite: UniteIndicateur,
   calcul: LigneVue<'v_calcul'>,
 ): SommeFiche | null {
+  // Une évolution se compare à la première période de l'année qui a une valeur : elle nomme ce
+  // départ, et n'a pas de complétude (deux périodes seulement, toutes deux saisies).
+  if (calcul.calcul === 'evolution') {
+    if (calcul.annee_depart === null || calcul.annee_resultat === null) return null
+    const depuis = libelleDepuisMois(moisDe(calcul.annee_depart))
+    const ecart = resultatEcrit(calcul, calcul.annee_resultat, unite)
+    const pourcentage =
+      calcul.annee_ecart_pct === null
+        ? ''
+        : ` (${formaterEcartPourcentage(calcul.annee_ecart_pct)})`
+    return { texte: `${depuis} : ${ecart}${pourcentage}`, completude: null }
+  }
   if (calcul.annee_nb_periodes === null || calcul.annee_nb_attendues === null) return null
   const completudeTexte = libelleCompletudePeriodes(
     calcul.annee_nb_periodes,
@@ -634,10 +656,12 @@ function sommeCalcul(
     const valeur =
       calcul.calcul === 'taux'
         ? formaterPourcentage(Math.round(calcul.annee_resultat))
-        : formaterResultatCalcul(calcul.calcul, calcul.annee_resultat, unite)
-    return { texte: `Sur l'année : ${valeur}`, completude: completudeTexte }
+        : resultatEcrit(calcul, calcul.annee_resultat, unite)
+    const titre = calcul.en_minutes ? "En moyenne sur l'année" : "Sur l'année"
+    return { texte: `${titre} : ${valeur}`, completude: completudeTexte }
   }
   if (
+    calcul.calcul === 'taux' &&
     calcul.annee_haut !== null &&
     calcul.annee_bas !== null &&
     calcul.annee_bas > 0 &&
@@ -657,8 +681,8 @@ function lignesDeSection(
 ): LigneIndicateurFiche[] {
   return lignes.flatMap((ligne) => {
     if (ligne.calcul === null) return [ligneSaisie(contexte, ligne)]
-    // Un calcul étendu (différence, somme, évolution) n'est pas dans `v_calcul` avant le lot L1 :
-    // sans résultat ni raison à dire, il n'a pas de ligne.
+    // Un calcul absent de `v_calcul` (à valider, source refusée, comptage hors Coordination) n'a ni
+    // résultat ni raison à dire : il n'a pas de ligne.
     const calcul = contexte.lectures.calculs.find((c) => c.indicateur_id === ligne.indicateur_id)
     return calcul === undefined ? [] : [ligneCalcul(contexte, ligne, calcul)]
   })

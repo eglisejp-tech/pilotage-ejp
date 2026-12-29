@@ -1,13 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import type { RefObject } from 'react'
-import { schemaAjout, schemaCalcul, schemaCorrection } from '@/data/indicateursEcriture'
+import {
+  schemaAjout,
+  schemaCalcul,
+  schemaCorrection,
+  schemaRemplacementCalcul,
+} from '@/data/indicateursEcriture'
 import { traduireMessageBase } from '@/data/messagesBase'
 import {
   ajouterCalculSimule,
   ajouterSimule,
   corrigerSimule,
   limitesSimulees,
+  remplacerCalculSimule,
   retirerSimule,
   verifierSimule,
 } from '@/features/indicateurs/configuration/apercu/simulation'
@@ -70,6 +76,13 @@ export function useEcrituresSimulees(
         await attendre(REFUS_SIMULES.ajout(calcul.libelle))
         await appliquer(
           ajouterCalculSimule(courant.current, ministereId, calcul, remplaceId, maintenant()),
+        )
+      },
+      remplacerCalcul: async (ministereId, remplaceId, entree) => {
+        const calcul = schemaRemplacementCalcul.parse(entree)
+        await attendre(REFUS_SIMULES.ajout(calcul.libelle))
+        await appliquer(
+          remplacerCalculSimule(courant.current, ministereId, remplaceId, calcul, maintenant()),
         )
       },
       corriger: async (ministereId, indicateurId, entree) => {
