@@ -6,6 +6,7 @@ import {
   COMMUNS_EXEMPLE,
   DERNIERES_SAISIES_EXEMPLE,
   lecturesExempleFiche,
+  lecturesExempleReference,
   lireEcranApercuFiche,
   TABLEAU_EXEMPLE,
 } from '@/features/fiche/apercu/exemplesFiche'
@@ -42,6 +43,7 @@ const SANS_LISTE_EXEMPLE: ReadonlySet<string> = new Set(
  *   dernières saisies ; ses aides sont lues par `e2e/aide.spec.ts` et `routes.test.tsx` ;
  *   Les emplacements des autres lots (prochaine réunion, chiffres par département, calendrier)
  *   y sont des cadres en pointillés, pour relire l'ordre et l'alignement de la page ;
+ * - `fiche-reference` : la même, avec la ligne de l'église de MDS et sa courbe (T82) ;
  * - `fiche-vide` (premier usage), `fiche-erreur-bloc` (« Dernières saisies » en échec),
  *   `fiche-erreur-points` (les points en échec), `fiche-erreur-details` (le détail des sensibles
  *   en échec), `chargement`, `erreur`, `introuvable` ;
@@ -62,7 +64,10 @@ export function ApercuFiche() {
 
   const fiche = useMemo(() => {
     if (profil === null) return null
-    const exemple = lecturesExempleFiche(ecran === 'fiche-vide')
+    const exemple =
+      ecran === 'fiche-reference'
+        ? lecturesExempleReference()
+        : lecturesExempleFiche(ecran === 'fiche-vide')
     // Détail des sensibles en échec : la fiche se construit sans catégories, répartitions ni précisions.
     const lectures =
       ecran === 'fiche-erreur-details'

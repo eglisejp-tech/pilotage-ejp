@@ -8,6 +8,7 @@ import {
   lireParticipations,
   lirePourcentageFij,
   lireSemaine,
+  lireSerieEglise,
   lireSessionsPassees,
   lireTotauxACeJour,
   lireTotauxDimanche,
@@ -79,6 +80,15 @@ describe("lectures de la vue de l'église", () => {
     await lireTotauxACeJour()
     expect(appelsDe(faux.de('v_total_a_ce_jour')[0])).toEqual([
       'select("indicateur_id, code, total, nb_saisis, nb_actifs, plus_ancienne, nb_plus_de_30_jours")',
+    ])
+  })
+
+  it('lireSerieEglise : totaux de fin de mois et complétude, du plus ancien au plus récent', async () => {
+    const faux = brancher()
+    await lireSerieEglise()
+    expect(appelsDe(faux.de('v_serie_eglise')[0])).toEqual([
+      'select("indicateur_id, code, periode, rang, total, nb_saisis, nb_attendus")',
+      'order("rang", {"ascending":true})',
     ])
   })
 

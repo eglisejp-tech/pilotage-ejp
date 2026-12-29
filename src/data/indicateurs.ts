@@ -106,7 +106,7 @@ export async function lireSuiviIndicateurs(
   const requete = supabase()
     .from('v_indicateur_suivi')
     .select(
-      'indicateur_id, ministere_id, libelle, definition, nature, unite, sensible, etat, origine, calcul, derniere_periode, derniere_valeur, derniere_moins_de_3, derniere_saisie_le, mois_en_cours_valeur, mois_en_cours_moins_de_3, somme_annee, somme_moins_de_3, somme_depuis, somme_nb_saisies, somme_nb_attendues, plus_de_30_jours, etat_valeur, attente_jours, retire_le',
+      'indicateur_id, ministere_id, libelle, definition, nature, unite, sensible, etat, origine, calcul, derniere_periode, derniere_valeur, derniere_moins_de_3, derniere_saisie_le, mois_en_cours_valeur, mois_en_cours_moins_de_3, somme_annee, somme_moins_de_3, somme_depuis, somme_nb_saisies, somme_nb_attendues, plus_de_30_jours, etat_valeur, attente_jours, retire_le, sessions_mois, sessions_mois_saisis, sessions_mois_attendus, sessions_mois_en_cours',
     )
   const { data, error } = await (ministereId === undefined
     ? requete
@@ -139,6 +139,21 @@ export async function lireSeries(
     .from('v_indicateur_serie')
     .select('indicateur_id, ministere_id, periode, rang, valeur, moins_de_3, complete')
     .in('indicateur_id', [...indicateurIds])
+    .order('indicateur_id', { ascending: true })
+    .order('rang', { ascending: true })
+  if (error) throw error
+  return data
+}
+
+/**
+ * Valeurs de fin de mois des « à ce jour » d'un ministère, chiffres communs compris : 12 mois
+ * finis, du plus ancien au plus récent. Un trou reste `null` (jamais 0).
+ */
+export async function lireStocksMois(ministereId: string): Promise<LigneVue<'v_stock_mois'>[]> {
+  const { data, error } = await supabase()
+    .from('v_stock_mois')
+    .select('indicateur_id, ministere_id, periode, rang, valeur, releve_le, complete')
+    .eq('ministere_id', ministereId)
     .order('indicateur_id', { ascending: true })
     .order('rang', { ascending: true })
   if (error) throw error

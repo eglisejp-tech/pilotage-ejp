@@ -138,6 +138,134 @@ describe('construireFiche : chiffres communs', () => {
   })
 })
 
+describe('construireFiche : fins de mois et sessions (L4, T82)', () => {
+  const FIN = 'En fin de mois, 12 derniers mois'
+  const TROUS = Array.from({ length: 8 }, () => 'sans saisie').join(', ')
+
+  it('« à ce jour » : 12 fins de mois, trous avant la première saisie, relevé ancien en cercle vide', () => {
+    const courbe = ligne(berger(), 'Partenariats actifs').courbe
+    expect(courbe?.points).toHaveLength(12)
+    expect(courbe?.points.slice(7)).toEqual([
+      { valeur: null },
+      { valeur: 2 },
+      { valeur: 3 },
+      { valeur: 4 },
+      { valeur: 4, incomplet: true },
+    ])
+    expect(courbe?.description).toBe(
+      `${FIN} : ${TROUS}, 2, 3, 4, 4. 1 mois reprend un relevé de plus de 30 jours.`,
+    )
+  })
+
+  it('les valeurs s’écrivent dans leur unité', () => {
+    const lectures = lecturesExempleFiche(false)
+    const courbe = ligne(
+      berger({
+        ...lectures,
+        suivi: lectures.suivi.map((s) =>
+          s.libelle === 'Partenariats actifs' ? { ...s, unite: 'euros' } : s,
+        ),
+      }),
+      'Partenariats actifs',
+    ).courbe
+    expect(courbe?.description).toContain('2\xa0€, 3\xa0€')
+  })
+
+  it('STARs actifs : leur nombre ; présents en FIJ : leur pourcentage, un trou s’il manque une valeur', () => {
+    const [, actifs, enFij] = berger().communs
+    expect(actifs?.courbe?.description).toBe(
+      `${FIN} : ${TROUS}, 10, 12, 12, 14. 1 mois reprend un relevé de plus de 30 jours.`,
+    )
+    expect(enFij?.courbe?.points.slice(8)).toEqual([
+      { valeur: null },
+      { valeur: 50 },
+      { valeur: 75, incomplet: true },
+      { valeur: 79 },
+    ])
+    expect(enFij?.courbe?.description).toContain('50\xa0%, 75\xa0%, 79\xa0%.')
+  })
+
+  it('référence de l’église : la courbe du total, incomplète quand un ministère manque', () => {
+    const lectures = lecturesExempleFiche(false)
+    const id = 'c0000000-0000-4000-8000-000000000002'
+    const mois = (rang: number, periode: string, total: number | null, nb_saisis: number) => ({
+      indicateur_id: id,
+      code: 'actifs',
+      periode,
+      rang,
+      total,
+      nb_saisis,
+      nb_attendus: 8,
+    })
+    const reference = berger({
+      ...lectures,
+      libellesCommuns: [
+        {
+          ministere_id: SOCIAL,
+          commun_code: 'actifs',
+          libelle: "STARs actifs de l'église",
+          ordre: 4,
+          reference_eglise: true,
+        },
+      ],
+      totauxACeJour: [
+        {
+          indicateur_id: id,
+          code: 'actifs',
+          total: 83,
+          nb_saisis: 8,
+          nb_actifs: 8,
+          plus_ancienne: '2026-09-01',
+          nb_plus_de_30_jours: 0,
+        },
+      ],
+      serieEglise: [
+        mois(12, '2026-09-01', 83, 8),
+        mois(10, '2026-07-01', null, 0),
+        mois(11, '2026-08-01', 60, 6),
+      ],
+    }).communs.at(-1)
+    expect(reference?.courbe).toEqual({
+      points: [{ valeur: null }, { valeur: 60, incomplet: true }, { valeur: 83 }],
+      description: `${FIN} : sans saisie, 60 (6 sur 8), 83 (8 sur 8). 1 mois est incomplet.`,
+    })
+  })
+
+  const sessions = (champs: Partial<LecturesFiche['suivi'][number]>) => {
+    const lectures = lecturesExempleFiche(false)
+    return ligne(
+      berger({
+        ...lectures,
+        suivi: lectures.suivi.map((s) =>
+          s.libelle === 'Personnes rencontrées en maraude' ? { ...s, ...champs } : s,
+        ),
+      }),
+      'Personnes rencontrées en maraude',
+    ).sessions
+  }
+
+  it('sessions : le dernier mois fini avec ses dimanches saisis, puis le mois en cours', () => {
+    expect(sessions({})).toEqual([
+      'Sessions réalisées en septembre : 3 (3 dimanches saisis sur 4)',
+      'Octobre en cours : 1 session',
+    ])
+    expect(sessions({ sessions_mois: 0, sessions_mois_saisis: 1 })[0]).toBe(
+      'Sessions réalisées en septembre : 0 (1 dimanche saisi sur 4)',
+    )
+  })
+
+  it('sessions : jamais un 0 pour une absence ; rien sans le drapeau ni avant la première saisie', () => {
+    expect(
+      sessions({ sessions_mois: 0, sessions_mois_saisis: 0, sessions_mois_en_cours: null }),
+    ).toEqual([
+      'Sessions réalisées en septembre : aucun dimanche saisi',
+      'Octobre en cours : pas encore de saisie',
+    ])
+    expect(sessions({ derniere_periode: null })).toEqual([])
+    expect(ligne(berger(), 'Actions sociales').sessions).toEqual([])
+  })
+})
+
 describe('construireFiche : indicateurs propres', () => {
   it('rangés par rythme puis par ordre alphabétique, les retirés à part', () => {
     const donnees = berger()

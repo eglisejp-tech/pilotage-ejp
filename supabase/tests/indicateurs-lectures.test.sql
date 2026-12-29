@@ -182,8 +182,10 @@ $$, $$ values ('indicateur_id', 'uuid'), ('ministere_id', 'uuid'), ('libelle', '
               ('mois_en_cours_valeur', 'integer'), ('mois_en_cours_moins_de_3', 'boolean'),
               ('somme_annee', 'bigint'), ('somme_moins_de_3', 'boolean'), ('somme_depuis', 'date'),
               ('somme_nb_saisies', 'integer'), ('somme_nb_attendues', 'integer'), ('plus_de_30_jours', 'boolean'),
-              ('etat_valeur', 'text'), ('attente_jours', 'integer'), ('retire_le', 'timestamp with time zone') $$,
-  'v_indicateur_suivi : colonnes et types du contrat (mois_en_cours_moins_de_3 compris, P45)');
+              ('etat_valeur', 'text'), ('attente_jours', 'integer'), ('retire_le', 'timestamp with time zone'),
+              ('sessions_mois', 'integer'), ('sessions_mois_saisis', 'integer'), ('sessions_mois_attendus', 'integer'),
+              ('sessions_mois_en_cours', 'integer') $$,
+  'v_indicateur_suivi : colonnes et types du contrat (mois_en_cours_moins_de_3 compris, P45), puis les sessions (L4)');
 select results_eq($$
   select a.attname::text collate "default", format_type(a.atttypid, a.atttypmod) collate "default"
     from pg_attribute a where a.attrelid = 'public.v_calcul'::regclass and a.attnum > 0 order by a.attnum

@@ -35,7 +35,8 @@ export const TEXTES_AIDE = {
 
   // Fiche d'un ministère (maquettes 04 et 12, lot E2)
   'fiche.sommeAnnee': 'Total depuis la date indiquée. « 8 mois sur 9 » : 1 mois manque au total.',
-  'fiche.courbe': 'Les 10 derniers dimanches ou les 12 derniers mois. Trou : aucune saisie.',
+  'fiche.courbe':
+    '10 dimanches ou 12 mois finis (trou : aucune saisie). Cercle vide : période incomplète ou relevé de plus de 30 jours.',
 
   // Vue de l'église (écrans 01 à 03). Ces trois aides sont au catalogue depuis W0 (6 octobre),
   // mais aucun écran ne les affiche : la vue de l'église n'a pas de bouton « ? ». T66 (t195) :

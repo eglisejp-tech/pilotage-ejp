@@ -82,6 +82,10 @@ export const INDICATEUR_PROPRE_EXEMPLE: LigneVue<'v_indicateur_suivi'> = {
   etat_valeur: 'saisi',
   attente_jours: null,
   retire_le: null,
+  sessions_mois: null,
+  sessions_mois_saisis: null,
+  sessions_mois_attendus: null,
+  sessions_mois_en_cours: null,
 }
 
 const SESSIONS_EXEMPLE: SessionLue[] = [

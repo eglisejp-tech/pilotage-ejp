@@ -7,7 +7,7 @@
 import type { ProfilFiche } from '@/features/fiche/modeleFiche'
 import { nomDuMois } from '@/lib/metier/dates'
 import type { Mois } from '@/lib/metier/periodes'
-import { terminerPhrase } from '@/lib/metier/texte'
+import { accorder, nombre, terminerPhrase } from '@/lib/metier/texte'
 
 /**
  * Texte que la base écrit à la place d'un champ libre masqué par EJP Tech (BRIEF, règle 9) : il
@@ -64,6 +64,15 @@ export const TEXTES_FICHE = {
   detailPourcentageFij: (enFij: string, actifs: string) => `${enFij} sur ${actifs} actifs`,
   /** Indicateur « à ce jour » saisi il y a plus de 30 jours. Proposé. */
   plusDe30Jours: 'il y a plus de 30 jours',
+
+  /**
+   * Sessions lues dans les dimanches (T82) : « Sessions réalisées en novembre : 4 (5 dimanches
+   * saisis sur 5) ». Sans dimanche saisi : jamais 0.
+   */
+  sessionsRealisees: (mois: string, sessions: number, saisis: number, attendus: number) =>
+    saisis === 0
+      ? `Sessions réalisées en ${mois} : aucun dimanche saisi`
+      : `Sessions réalisées en ${mois} : ${nombre(sessions)} (${nombre(saisis)} ${accorder(saisis, 'dimanche saisi', 'dimanches saisis')} sur ${nombre(attendus)})`,
 
   repartition: 'Répartition par catégorie',
 

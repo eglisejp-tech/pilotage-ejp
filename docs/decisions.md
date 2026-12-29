@@ -1849,3 +1849,17 @@ La personne responsable a décidé par écrit, le 7 octobre 2026, que le berger 
 - **À faire avant la mise en ligne** (Q7) : la personne responsable vérifie, sur l'écran Indicateurs, que l'ancienne « Part des événements à l'heure » de Coordination est bien retirée en production (T68). Encore active, L1 la ferait apparaître sur la fiche.
 - **Statut** : Décidé par la personne responsable le 28 décembre 2026 ; Q7 et textes confirmés le 29 décembre 2026 avec l'accord de mise en ligne
 - **BRIEF** : section 3 (calculs), section 6 (vues et fonctions), section 7 (matrice)
+
+### T82. Fin de mois, série de l'église et sessions lues (X12 à X14, lot L4)
+
+- **Date** : 29 décembre 2026 (accord écrit de la personne responsable, avec les quatre recommandations du plan `docs/conception/lot-l4-fin-de-mois.md`)
+- **Sujet** : un chiffre « à ce jour » n'avait pas de courbe sur la fiche, le total de l'église n'avait pas d'historique, et les sessions de Prodiges Junior ne se lisaient nulle part.
+- **Décision** :
+  1. **Mois sans nouveau relevé** : la courbe reprend la dernière valeur connue. Le cercle est vide si ce relevé a plus de 30 jours à la fin du mois. Avant la première saisie : un trou, jamais 0.
+  2. **« STARs présents en FIJ »** : la courbe est celle du pourcentage en fin de mois, sur la fiche. Un mois sans l'une des deux valeurs est un trou.
+  3. **Série de l'église** : sur la fiche de MDS seulement (ligne de référence « STARs actifs de l'église »). « Cette semaine » et « Ma semaine » ne changent pas.
+  4. **Sessions** : un dimanche dont la valeur dépasse 0. « Sessions réalisées en novembre : 4 (5 dimanches saisis sur 5) », puis « Décembre en cours : 3 sessions ». Sans dimanche saisi : « Sessions réalisées en novembre : aucun dimanche saisi ».
+- **Base** : `v_stock_mois` (mêmes lecteurs que la fiche, rien pour l'administration de l'église), `v_serie_eglise` (les cinq profils, des totaux avec leur complétude) et quatre colonnes à la fin de `v_indicateur_suivi`. Lecture seulement, aucune table.
+- **Proposé** : l'aide de la colonne « Courbe » explique le cercle vide : « 10 dimanches ou 12 mois finis (trou : aucune saisie). Cercle vide : période incomplète ou relevé de plus de 30 jours. »
+- **Statut** : Décidé par la personne responsable le 29 décembre 2026 ; mise en ligne soumise à un accord séparé
+- **BRIEF** : section 6 (vues), section 7 (matrice)

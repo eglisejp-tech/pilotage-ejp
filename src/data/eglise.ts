@@ -59,6 +59,16 @@ export async function lireTotauxACeJour(): Promise<LigneVue<'v_total_a_ce_jour'>
   return data
 }
 
+/** Totaux de l'église à la fin des 12 derniers mois finis, avec leur complétude. */
+export async function lireSerieEglise(): Promise<LigneVue<'v_serie_eglise'>[]> {
+  const { data, error } = await supabase()
+    .from('v_serie_eglise')
+    .select('indicateur_id, code, periode, rang, total, nb_saisis, nb_attendus')
+    .order('rang', { ascending: true })
+  if (error) throw error
+  return data
+}
+
 /**
  * Pourcentage FIJ calculé par la base (somme en FIJ sur somme des actifs). `null` : aucune ligne,
  * aucun ministère n'a encore les deux valeurs.

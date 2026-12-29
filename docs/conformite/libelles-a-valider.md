@@ -1037,7 +1037,7 @@ Deux de ces indicateurs sont sensibles : voir « Les indicateurs sensibles » au
 | ---------------- | ----------------------------------------------------------------------------- | -------- | ------------- |
 | Taux de présence | « Enfants présents » divisés par « Enfants inscrits » en vigueur ce dimanche. | Rien     |               |
 
-L'outil affiche aussi, sous le nom « Sessions réalisées », le nombre de dimanches du mois où « Enfants présents » dépasse 0 (affiché plus tard).
+L'outil affiche aussi, sous le nom « Sessions réalisées », le nombre de dimanches du mois où « Enfants présents » dépasse 0, avec le nombre de dimanches saisis (T82).
 
 **Remarques du ministère :**
 
