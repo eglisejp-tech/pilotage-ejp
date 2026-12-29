@@ -1863,3 +1863,14 @@ La personne responsable a décidé par écrit, le 7 octobre 2026, que le berger 
 - **Proposé** : l'aide de la colonne « Courbe » explique le cercle vide : « 10 dimanches ou 12 mois finis (trou : aucune saisie). Cercle vide : période incomplète ou relevé de plus de 30 jours. »
 - **Statut** : Décidé par la personne responsable le 29 décembre 2026 ; mise en ligne soumise à un accord séparé
 - **BRIEF** : section 6 (vues), section 7 (matrice)
+
+### T83. Présence au culte EJP, saisie par Intégration (révise K19a)
+
+- **Date** : 29 décembre 2026
+- **Sujet** : Intégration demande, par un point créé sur le site, d'ajouter la présence aux cultes à ses chiffres du dimanche. K19a avait lu « présence au culte » comme l'équipe du ministère (« Équipe présente au culte ») et prévoyait un compte du dimanche en plus si le sens était l'assemblée.
+- **Décision** : un indicateur de plus sur la fiche d'Intégration, « Présence au culte EJP » : un compte, chaque dimanche, non sensible. « Équipe présente au culte » (STARs au service) reste.
+- **Base** : migration `20261229224529_presence_culte_integration.sql`. Elle refait le geste « Ajouter un indicateur » d'EJP Tech sur cette seule fiche, avec sa ligne de journal (auteur « Système »). Le catalogue des prévus ne change pas. Rien n'est créé si la fiche a déjà un indicateur de ce nom.
+- **Différent de** : « Présents au culte EJP » de Coordo FIJ, qui compte les jeunes des FIJ par département.
+- **Proposé** (à confirmer par Intégration) : le sens « toute l'assemblée » et la définition « Toutes les personnes présentes au culte EJP de ce dimanche, STARs et enfants compris. Une personne compte une fois. » Elle se corrige tant qu'aucune valeur n'est saisie ; ensuite, l'indicateur se remplace.
+- **Statut** : ajout demandé par la personne responsable le 29 décembre 2026 ; sens et définition proposés
+- **BRIEF** : section 4 (« Indicateurs propres ») ; le BRIEF n'est pas modifié

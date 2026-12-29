@@ -456,6 +456,8 @@ $$, $$ values
   ('ajouter_evenement', 5, true, true, false),
   ('ajouter_evenement', 6, true, true, false),
   ('ajouter_mention_point', 2, true, true, false),
+  -- T83 : ajout unique par migration, aucun droit pour l'API
+  ('ajouter_presence_culte', 0, false, false, false),
   ('ajouter_suggestion', 3, true, true, false),
   ('ajouts_fiche', 1, false, false, false),
   ('aujourdhui', 0, false, true, false),
