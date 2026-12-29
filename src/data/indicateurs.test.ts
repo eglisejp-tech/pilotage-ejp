@@ -11,6 +11,7 @@ import {
   lireLimitesIndicateurs,
   lireMesuresPeriode,
   lireSeries,
+  lireStocksMois,
   lireSuggestions,
   lireSuiviIndicateurs,
   lireTermes,
@@ -157,6 +158,24 @@ describe('lireSeries', () => {
     const { faux } = client({})
     expect(await lireSeries([])).toEqual([])
     expect(faux.from).not.toHaveBeenCalled()
+  })
+})
+
+describe('lireStocksMois', () => {
+  it('lit les fins de mois du ministère, du plus ancien au plus récent', async () => {
+    const { faux } = client({ v_stock_mois: { data: [], error: null } })
+    await lireStocksMois('com')
+    expect(appelsDe(faux.de('v_stock_mois')[0])).toEqual([
+      'select("indicateur_id, ministere_id, periode, rang, valeur, releve_le, complete")',
+      'eq("ministere_id", "com")',
+      'order("indicateur_id", {"ascending":true})',
+      'order("rang", {"ascending":true})',
+    ])
+  })
+
+  it('remonte l’erreur de la base', async () => {
+    client({ v_stock_mois: { data: null, error: new Error('refus') } })
+    await expect(lireStocksMois('com')).rejects.toThrow('refus')
   })
 })
 

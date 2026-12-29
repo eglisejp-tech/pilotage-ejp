@@ -21,6 +21,7 @@ const BASE: Ligne = {
   detailSignale: false,
   somme: null,
   moisEnCours: null,
+  sessions: [],
   sensible: { precisions: [], repartitions: null },
   aides: {},
 }
@@ -62,5 +63,16 @@ describe('LigneIndicateurFiche : répartition d’un sensible', () => {
       },
     })
     expect(screen.getByText('Répartition par catégorie')).toBeInTheDocument()
+  })
+})
+
+describe('LigneIndicateurFiche : sessions lues', () => {
+  it('une phrase par ligne sous le libellé, même sans somme ni autre détail', () => {
+    const phrases = [
+      'Sessions réalisées en septembre : 3 (3 dimanches saisis sur 4)',
+      'Octobre en cours : 1 session',
+    ]
+    afficher({ ...BASE, sensible: null, sessions: phrases })
+    for (const phrase of phrases) expect(screen.getByText(phrase)).toBeInTheDocument()
   })
 })

@@ -33,6 +33,8 @@ const LECTURES_DE_VALEURS = [
   '/rest/v1/v_mesure_periode',
   '/rest/v1/v_indicateur_suivi',
   '/rest/v1/v_indicateur_serie',
+  '/rest/v1/v_stock_mois',
+  '/rest/v1/v_serie_eglise',
   '/rest/v1/v_calcul',
 ]
 

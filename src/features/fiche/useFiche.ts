@@ -5,6 +5,7 @@ import { z } from 'zod'
 import {
   lireIndicateursCommuns,
   lireSemaine,
+  lireSerieEglise,
   lireTotauxACeJour,
   lireTotauxDimanche,
 } from '@/data/eglise'
@@ -23,6 +24,7 @@ import {
   lireCategoriesSensibles,
   lireCommunsFiche,
   lireSeries,
+  lireStocksMois,
   lireSuiviIndicateurs,
 } from '@/data/indicateurs'
 import { lireMinisteres } from '@/data/ministeres'
@@ -116,6 +118,19 @@ export function useFiche(ministereId: string, lecteur: LecteurFiche): ResultatFi
     queryFn: () => lireSeries(idsSeries),
     enabled: suivi.isSuccess,
   })
+  const stocks = useQuery({
+    queryKey: [...cle, 'stocks-mois'],
+    queryFn: () => lireStocksMois(ministereId),
+  })
+  // La série de l'église ne sert qu'aux lignes de référence « à ce jour » (fiche de MDS).
+  const avecSerieEglise = (libellesCommuns.data ?? []).some(
+    (ligne) => ligne.reference_eglise && ligne.commun_code !== 'service',
+  )
+  const serieEglise = useQuery({
+    queryKey: ['eglise', 'serie-fin-de-mois'],
+    queryFn: lireSerieEglise,
+    enabled: avecSerieEglise,
+  })
   const calculs = useQuery({
     queryKey: [...cle, 'calculs'],
     queryFn: () => lireCalculs(ministereId),
@@ -161,6 +176,8 @@ export function useFiche(ministereId: string, lecteur: LecteurFiche): ResultatFi
     totauxACeJour,
     suivi,
     series,
+    stocks,
+    ...(avecSerieEglise ? [serieEglise] : []),
     calculs,
     sensibles,
     ministeres,
@@ -213,6 +230,8 @@ export function useFiche(ministereId: string, lecteur: LecteurFiche): ResultatFi
     suivi: suivi.data ?? [],
     calculs: calculs.data ?? [],
     series: series.data ?? [],
+    stocks: stocks.data ?? [],
+    serieEglise: serieEglise.data ?? [],
     sensibles: sensibles.data ?? [],
     categories: categories.data ?? [],
     repartitions: repartitions.data ?? [],

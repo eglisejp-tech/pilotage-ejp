@@ -470,12 +470,12 @@ en dehors de l'outil. Ici, on reporte seulement le statut. » et la note sur les
 Quatre aides au plus à l'écran, sur les lignes concernées, chacune une seule fois. Avec le bloc
 « Chiffres par département » de la fiche de Coordo FIJ, cinq.
 
-| Code               | Champ ou bloc                                          | Texte                                                                                                               | Car. | Placement | Profils                              |
-| ------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ---- | --------- | ------------------------------------ |
-| `fiche.sommeAnnee` | Somme de l'année, à côté de « 9 mois sur 9 »           | Total des mois ou dimanches saisis depuis la date indiquée. « 8 mois sur 9 » : un mois non saisi manque au total.   | 113  | Flottante | ministère, berger, conseil, EJP Tech |
-| `fiche.calcule`    | Première ligne d'un indicateur calculé                 | Calculé à partir de deux chiffres du ministère. Exemple : 30 présences pour 10 séances donnent 3 par séance.        | 108  | Flottante | ministère, berger, conseil, EJP Tech |
-| `fiche.courbe`     | En-tête de la colonne des petites courbes (ordinateur) | Évolution sur les 10 derniers dimanches ou les 12 derniers mois. Un trou marque une période non saisie.             | 103  | Flottante | ministère, berger, conseil, EJP Tech |
-| `fiche.fraicheur`  | « Mis à jour il y a 3 jours »                          | Dernière action du ministère dans l'outil, saisie ou point. Vert jusqu'à 7 jours, orange jusqu'à 30, rouge au-delà. | 115  | Flottante | ministère, berger, conseil, EJP Tech |
+| Code               | Champ ou bloc                                          | Texte                                                                                                                 | Car. | Placement | Profils                              |
+| ------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---- | --------- | ------------------------------------ |
+| `fiche.sommeAnnee` | Somme de l'année, à côté de « 9 mois sur 9 »           | Total des mois ou dimanches saisis depuis la date indiquée. « 8 mois sur 9 » : un mois non saisi manque au total.     | 113  | Flottante | ministère, berger, conseil, EJP Tech |
+| `fiche.calcule`    | Première ligne d'un indicateur calculé                 | Calculé à partir de deux chiffres du ministère. Exemple : 30 présences pour 10 séances donnent 3 par séance.          | 108  | Flottante | ministère, berger, conseil, EJP Tech |
+| `fiche.courbe`     | En-tête de la colonne des petites courbes (ordinateur) | 10 dimanches ou 12 mois finis (trou : aucune saisie). Cercle vide : période incomplète ou relevé de plus de 30 jours. | 117  | Flottante | ministère, berger, conseil, EJP Tech |
+| `fiche.fraicheur`  | « Mis à jour il y a 3 jours »                          | Dernière action du ministère dans l'outil, saisie ou point. Vert jusqu'à 7 jours, orange jusqu'à 30, rouge au-delà.   | 115  | Flottante | ministère, berger, conseil, EJP Tech |
 
 `fiche.fraicheur` : les seuils de 7 et 30 jours (règle 6) restent à confirmer.
 

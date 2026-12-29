@@ -51,6 +51,8 @@ function lignesFiche(): Record<string, unknown[]> {
     v_indicateur_suivi: l.suivi,
     v_calcul: l.calculs,
     v_indicateur_serie: l.series,
+    v_stock_mois: l.stocks,
+    v_serie_eglise: l.serieEglise,
     categorie_sensible: l.categories,
     v_ventilation_sensible: l.repartitions,
     v_precision_sensible: l.precisions,

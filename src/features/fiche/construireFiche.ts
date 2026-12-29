@@ -52,6 +52,7 @@ import {
   formaterJourSemaineTitre,
   jourDeParis,
   joursEntre,
+  nomDuMois,
 } from '@/lib/metier/dates'
 import type { DateIso } from '@/lib/metier/dates'
 import { ecartMinistere } from '@/lib/metier/ecarts'
@@ -68,11 +69,17 @@ import {
   texteNonCalcule,
   lier,
 } from '@/lib/metier/indicateurs'
-import { libelleDepuisMois, libelleMois, libelleMoisEnCours, moisDe } from '@/lib/metier/periodes'
+import {
+  ajouterMois,
+  libelleDepuisMois,
+  libelleMois,
+  libelleMoisEnCours,
+  moisDe,
+} from '@/lib/metier/periodes'
 import { phraseDeLaFiche } from '@/lib/metier/phrases'
 import { estOuvert, libelleEcheance, trierOuverts, trierTraites } from '@/lib/metier/points'
 import { formaterPourcentage, pourcentageFij } from '@/lib/metier/pourcentage'
-import { nombre } from '@/lib/metier/texte'
+import { accorder, nombre } from '@/lib/metier/texte'
 import { formaterValeur } from '@/lib/metier/unites'
 
 /** Toutes les lignes que la fiche lit (une par requête de `src/data/`). */
@@ -89,6 +96,10 @@ export interface LecturesFiche {
   suivi: LigneVue<'v_indicateur_suivi'>[]
   calculs: LigneVue<'v_calcul'>[]
   series: LigneVue<'v_indicateur_serie'>[]
+  /** Fins de mois des « à ce jour » du ministère, chiffres communs compris. */
+  stocks: LigneVue<'v_stock_mois'>[]
+  /** Totaux de l'église en fin de mois ; vide sans ligne de référence « à ce jour ». */
+  serieEglise: LigneVue<'v_serie_eglise'>[]
   sensibles: SensibleFiche[]
   categories: LigneTable<'categorie_sensible'>[]
   repartitions: LigneVue<'v_ventilation_sensible'>[]
@@ -119,29 +130,91 @@ function texteLibreOuNull(texte: string | null): TexteLibre | null {
 
 // Courbes
 
-function descriptionCourbe(debut: string, points: readonly PointCourbeFiche[]): string {
+/** Écriture d'une courbe dans son équivalent texte : ses valeurs, puis ses cercles vides. */
+interface EcritureCourbe {
+  valeur: (valeur: number, rang: number) => string
+  incomplets: (combien: number) => string
+}
+
+const ECRITURE_SOMMES: EcritureCourbe = {
+  valeur: nombre,
+  incomplets: (combien) =>
+    combien === 1 ? 'Une période est incomplète.' : `${nombre(combien)} périodes sont incomplètes.`,
+}
+
+function descriptionCourbe(
+  debut: string,
+  points: readonly PointCourbeFiche[],
+  ecriture: EcritureCourbe,
+): string {
   const valeurs = points
-    .map((point) => (point.valeur === null ? SANS_SAISIE_COURBE : nombre(point.valeur)))
+    .map(({ valeur }, rang) =>
+      valeur === null ? SANS_SAISIE_COURBE : ecriture.valeur(valeur, rang),
+    )
     .join(', ')
   const incomplets = points.filter((point) => point.incomplet === true).length
-  const suite =
-    incomplets === 0
-      ? ''
-      : incomplets === 1
-        ? ' Une période est incomplète.'
-        : ` ${nombre(incomplets)} périodes sont incomplètes.`
+  const suite = incomplets === 0 ? '' : ` ${ecriture.incomplets(incomplets)}`
   return `${debut} : ${valeurs}.${suite}`
 }
 
 /** Null : aucun point saisi sur toute la période. */
-function courbeDe(debut: string, points: PointCourbeFiche[]): CourbeFiche | null {
+function courbeDe(
+  debut: string,
+  points: PointCourbeFiche[],
+  ecriture: EcritureCourbe = ECRITURE_SOMMES,
+): CourbeFiche | null {
   if (points.every((point) => point.valeur === null)) return null
   return {
     points: points.map(({ valeur, incomplet }) =>
       incomplet === true ? { valeur, incomplet } : { valeur },
     ),
-    description: descriptionCourbe(debut, points),
+    description: descriptionCourbe(debut, points, ecriture),
   }
+}
+
+type Stock = LigneVue<'v_stock_mois'>
+
+const DEBUT_FIN_DE_MOIS = 'En fin de mois, 12 derniers mois'
+
+/** Un « à ce jour » en fin de mois : le cercle vide dit un relevé repris de plus de 30 jours. */
+function ecritureStock(valeur: (valeur: number) => string): EcritureCourbe {
+  return {
+    valeur,
+    incomplets: (combien) =>
+      `${nombre(combien)} mois ${accorder(combien, 'reprend', 'reprennent')} un relevé de plus de 30 jours.`,
+  }
+}
+
+/** Les 12 fins de mois d'un « à ce jour », du plus ancien au plus récent (`v_stock_mois`). */
+function stocksDe(stocks: readonly Stock[] | undefined, indicateurId: string | undefined): Stock[] {
+  return (stocks ?? [])
+    .filter((stock) => stock.indicateur_id === indicateurId)
+    .sort((a, b) => a.rang - b.rang)
+}
+
+function courbeStock(stocks: readonly Stock[], unite: UniteIndicateur): CourbeFiche | null {
+  return courbeDe(
+    DEBUT_FIN_DE_MOIS,
+    stocks.map(({ valeur, complete }) => ({ valeur, incomplet: valeur !== null && !complete })),
+    ecritureStock((valeur) => formaterValeur(valeur, unite)),
+  )
+}
+
+/** Pourcentage FIJ du ministère à la fin de chaque mois : un trou s'il manque une des deux valeurs. */
+function courbePourcentageFij(
+  actifs: readonly Stock[],
+  enFij: readonly Stock[],
+): CourbeFiche | null {
+  return courbeDe(
+    DEBUT_FIN_DE_MOIS,
+    actifs.map((actif) => {
+      const present = enFij.find((stock) => stock.periode === actif.periode)
+      const valeur = pourcentageFij(present?.valeur ?? null, actif.valeur)
+      const complet = actif.complete && present?.complete === true
+      return { valeur, incomplet: valeur !== null && !complet }
+    }),
+    ecritureStock(formaterPourcentage),
+  )
 }
 
 // Valeurs
@@ -175,11 +248,15 @@ export function ecartFiche(
 
 // Chiffres communs
 
-/** Ce que lisent les trois chiffres communs du ministère (« Ma fiche » et « Ma semaine »). */
+/**
+ * Ce que lisent les trois chiffres communs du ministère (« Ma fiche » et « Ma semaine »). « Ma
+ * semaine » ne lit pas `stocks` : ses deux chiffres « à ce jour » y restent sans courbe.
+ */
 export type LecturesCommunsMinistere = Pick<
   LecturesFiche,
   'semaine' | 'communs' | 'libellesCommuns' | 'mesuresCommuns'
->
+> &
+  Partial<Pick<LecturesFiche, 'stocks'>>
 
 interface ContexteCommuns {
   lectures: LecturesCommunsMinistere
@@ -274,7 +351,7 @@ function ligneActifs(contexte: ContexteCommuns): LigneCommune {
     cle: 'actifs',
     libelle: libelleDemande(lectures, 'actifs'),
     ecart: null,
-    courbe: null,
+    courbe: courbeStock(stocksDe(lectures.stocks, idCommun(lectures, 'actifs')), 'nombre'),
   }
   if (derniere === undefined || derniere.valeur === null) {
     return { ...base, valeur: VIDE, detail: null, detailSignale: false }
@@ -296,7 +373,10 @@ function ligneEnFij(contexte: ContexteCommuns): LigneCommune {
     cle: 'en_fij',
     libelle: libelleDemande(lectures, 'en_fij'),
     ecart: null,
-    courbe: null,
+    courbe: courbePourcentageFij(
+      stocksDe(lectures.stocks, idCommun(lectures, 'actifs')),
+      stocksDe(lectures.stocks, idCommun(lectures, 'en_fij')),
+    ),
     detailSignale: false,
   }
   if (actifs === null || enFij === null) return { ...base, valeur: VIDE, detail: null }
@@ -345,10 +425,28 @@ function ligneReference(contexte: Contexte, ligne: LigneVue<'v_commun_fiche'>): 
   if (total === undefined) {
     return { ...base, valeur: VIDE, courbe: null, detail: null, detailSignale: false }
   }
+  const serie = lectures.serieEglise
+    .filter((mois) => mois.code === ligne.commun_code)
+    .sort((a, b) => a.rang - b.rang)
+  const points = serie.map((mois) => ({
+    valeur: mois.total,
+    incomplet: mois.total !== null && !completude(mois.nb_saisis, mois.nb_attendus).complet,
+  }))
+  // Tout total agrégé porte sa complétude, dans l'équivalent texte aussi : « 60 (6 sur 8) ».
+  const ecriture: EcritureCourbe = {
+    valeur: (valeur, rang) => {
+      const mois = serie[rang]
+      return mois === undefined
+        ? nombre(valeur)
+        : `${nombre(valeur)} (${libelleCompletude(mois.nb_saisis, mois.nb_attendus)})`
+    },
+    incomplets: (combien) =>
+      `${nombre(combien)} mois ${accorder(combien, 'est incomplet', 'sont incomplets')}.`,
+  }
   return {
     ...base,
     valeur: { etat: 'saisie', texte: nombre(total.total), unite: null },
-    courbe: null,
+    courbe: courbeDe(DEBUT_FIN_DE_MOIS, points, ecriture),
     detail: libelleCompletude(total.nb_saisis, total.nb_actifs),
     detailSignale: !completude(total.nb_saisis, total.nb_actifs).complet,
   }
@@ -389,6 +487,9 @@ function detailPeriode(
 }
 
 function courbeIndicateur(contexte: Contexte, ligne: LigneSuivi): CourbeFiche | null {
+  if (ligne.nature === 'a_ce_jour') {
+    return courbeStock(stocksDe(contexte.lectures.stocks, ligne.indicateur_id), ligne.unite)
+  }
   const serie = contexte.lectures.series
     .filter((point) => point.indicateur_id === ligne.indicateur_id)
     .sort((a, b) => a.rang - b.rang)
@@ -498,6 +599,34 @@ export function texteMoisEnCours(
   return `${libelleMoisEnCours(mois)} : ${formaterValeur(valeur, unite)}`
 }
 
+/**
+ * Sessions lues dans les dimanches saisis (X14, T82) : le dernier mois fini avec sa complétude,
+ * puis le mois en cours. Rien sans le drapeau de l'indicateur, ni avant sa première saisie.
+ */
+function sessionsLues(contexte: Contexte, ligne: LigneSuivi): string[] {
+  const { sessions_mois, sessions_mois_saisis, sessions_mois_attendus } = ligne
+  if (ligne.derniere_periode === null || sessions_mois_saisis === null) return []
+  const enCours = moisDe(contexte.moisCourant)
+  const phrases: string[] = []
+  if (sessions_mois !== null && sessions_mois_attendus !== null && sessions_mois_attendus > 0) {
+    phrases.push(
+      TEXTES_FICHE.sessionsRealisees(
+        nomDuMois(Number(ajouterMois(enCours, -1).slice(5, 7))),
+        sessions_mois,
+        sessions_mois_saisis,
+        sessions_mois_attendus,
+      ),
+    )
+  }
+  const sessions = ligne.sessions_mois_en_cours
+  phrases.push(
+    sessions === null
+      ? moisEnCoursSansSaisie(enCours)
+      : `${libelleMoisEnCours(enCours)} : ${nombre(sessions)} ${accorder(sessions, 'session', 'sessions')}`,
+  )
+  return phrases
+}
+
 function ligneSaisie(contexte: Contexte, ligne: LigneSuivi): LigneIndicateurFiche {
   const aujourdhui = contexte.lectures.semaine.aujourdhui
   const detail =
@@ -530,6 +659,7 @@ function ligneSaisie(contexte: Contexte, ligne: LigneSuivi): LigneIndicateurFich
             ),
           }
         : null,
+    sessions: sessionsLues(contexte, ligne),
     sensible: ligne.sensible ? detailSensible(contexte, ligne) : null,
     aides: {},
   }
@@ -624,6 +754,7 @@ function ligneCalcul(
     detailSignale: false,
     somme: sommeCalcul(ligne.nature, ligne.unite, calcul),
     moisEnCours: null,
+    sessions: [],
     sensible: null,
     aides: {},
   }

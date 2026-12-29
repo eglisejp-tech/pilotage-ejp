@@ -20,6 +20,7 @@ const COMPTE_SOCIAL = 'c0000000-0000-4000-8000-000000000005'
 export const ECRANS_APERCU_FICHE = [
   'fiche',
   'fiche-vide',
+  'fiche-reference',
   'fiche-erreur-bloc',
   'fiche-erreur-points',
   'fiche-erreur-details',
@@ -121,6 +122,10 @@ function suivi(ligne: Partial<Suivi> & Pick<Suivi, 'indicateur_id' | 'libelle' |
     etat_valeur: 'saisi',
     attente_jours: null,
     retire_le: null,
+    sessions_mois: null,
+    sessions_mois_saisis: null,
+    sessions_mois_attendus: null,
+    sessions_mois_en_cours: null,
     ...ligne,
   }
 }
@@ -196,6 +201,10 @@ function suiviSocial(): Suivi[] {
       somme_depuis: '2026-08-02',
       somme_nb_saisies: 8,
       somme_nb_attendues: 10,
+      sessions_mois: 3,
+      sessions_mois_saisis: 3,
+      sessions_mois_attendus: 4,
+      sessions_mois_en_cours: 1,
     }),
     suivi({
       indicateur_id: TAUX,
@@ -370,6 +379,50 @@ function series(): Serie[] {
   ]
 }
 
+type Stock = LigneVue<'v_stock_mois'>
+
+/** Fins de mois d'un « à ce jour » : [valeur, jour du relevé, récent] par mois, trous ailleurs. */
+function stockMois(
+  indicateur: string,
+  valeurs: Readonly<Record<string, readonly [number, string, boolean]>>,
+): Stock[] {
+  return MOIS_SERIE.map((periode, rang) => {
+    const releve = valeurs[periode]
+    return {
+      indicateur_id: indicateur,
+      ministere_id: SOCIAL,
+      periode,
+      rang: rang + 1,
+      valeur: releve?.[0] ?? null,
+      releve_le: releve?.[1] ?? null,
+      complete: releve?.[2] ?? false,
+    }
+  })
+}
+
+/** Partenariats : relevé du 20 août repris en septembre. En FIJ : saisi un mois après les actifs. */
+function stocks(): Stock[] {
+  return [
+    ...stockMois(PARTENARIATS, {
+      '2026-06-01': [2, '2026-06-20', true],
+      '2026-07-01': [3, '2026-07-20', true],
+      '2026-08-01': [4, '2026-08-20', true],
+      '2026-09-01': [4, '2026-08-20', false],
+    }),
+    ...stockMois(ACTIFS, {
+      '2026-06-01': [10, '2026-06-24', true],
+      '2026-07-01': [12, '2026-07-22', true],
+      '2026-08-01': [12, '2026-07-22', false],
+      '2026-09-01': [14, '2026-09-24', true],
+    }),
+    ...stockMois(EN_FIJ, {
+      '2026-07-01': [6, '2026-07-22', true],
+      '2026-08-01': [9, '2026-08-26', true],
+      '2026-09-01': [11, '2026-09-24', true],
+    }),
+  ]
+}
+
 type Repartition = LigneVue<'v_ventilation_sensible'>
 
 function repartitions(): Repartition[] {
@@ -491,6 +544,8 @@ export function lecturesExempleFiche(vide: boolean): LecturesFiche {
     suivi: suiviSocial(),
     calculs: CALCULS,
     series: series(),
+    stocks: stocks(),
+    serieEglise: [],
     sensibles: [{ id: PASSAGES, modele_code: 'social_beneficiaires_passages' }],
     categories: [
       {
@@ -537,11 +592,57 @@ export function lecturesExempleFiche(vide: boolean): LecturesFiche {
     suivi: [],
     calculs: [],
     series: [],
+    stocks: [],
     sensibles: [],
     categories: [],
     repartitions: [],
     precisions: [],
     points: { points: [], mentions: [], auteurs: [] },
+  }
+}
+
+/**
+ * `fiche-reference` : la ligne « STARs actifs de l'église » de la fiche de MDS (K52a), avec sa
+ * courbe de fin de mois. Deux mois sont incomplets (cercles vides), les huit premiers sans saisie.
+ */
+export function lecturesExempleReference(): LecturesFiche {
+  const totaux: Readonly<Record<string, readonly [number, number]>> = {
+    '2026-06-01': [48, 5],
+    '2026-07-01': [64, 6],
+    '2026-08-01': [79, 8],
+    '2026-09-01': [83, 8],
+  }
+  return {
+    ...lecturesExempleFiche(false),
+    libellesCommuns: [
+      {
+        ministere_id: SOCIAL,
+        commun_code: 'actifs',
+        libelle: "STARs actifs de l'église",
+        ordre: 4,
+        reference_eglise: true,
+      },
+    ],
+    totauxACeJour: [
+      {
+        indicateur_id: ACTIFS,
+        code: 'actifs',
+        total: 83,
+        nb_saisis: 8,
+        nb_actifs: 8,
+        plus_ancienne: '2026-09-10',
+        nb_plus_de_30_jours: 0,
+      },
+    ],
+    serieEglise: MOIS_SERIE.map((periode, rang) => ({
+      indicateur_id: ACTIFS,
+      code: 'actifs',
+      periode,
+      rang: rang + 1,
+      total: totaux[periode]?.[0] ?? null,
+      nb_saisis: totaux[periode]?.[1] ?? 0,
+      nb_attendus: 8,
+    })),
   }
 }
 

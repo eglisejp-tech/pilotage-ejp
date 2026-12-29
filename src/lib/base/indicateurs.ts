@@ -310,6 +310,40 @@ export type VuesIndicateurs = {
     /** Ajout à valider : jours depuis `cree_le` (heure de Paris), sinon null. */
     attente_jours: number | null
     retire_le: string | null
+    /**
+     * Sessions lues dans les dimanches (X14) : dimanches du dernier mois fini au-dessus de 0. Null
+     * sans le drapeau `libelle_sessions`, et pour l'administration.
+     */
+    sessions_mois: number | null
+    sessions_mois_saisis: number | null
+    sessions_mois_attendus: number | null
+    /** Null aussi tant qu'aucun dimanche du mois en cours n'est saisi. */
+    sessions_mois_en_cours: number | null
+  }>
+  /** Valeur d'un « à ce jour » à la fin des 12 derniers mois finis, communs compris (X12). */
+  v_stock_mois: Vue<{
+    indicateur_id: string
+    ministere_id: string
+    /** 1er du mois. */
+    periode: string
+    rang: number
+    /** Dernière saisie connue à la fin du mois. Null : trou. */
+    valeur: number | null
+    /** Jour de la saisie reprise. */
+    releve_le: string | null
+    /** Faux : relevé de plus de 30 jours à la fin du mois (cercle vide), ou trou. */
+    complete: boolean
+  }>
+  /** Total de l'église d'un commun « à ce jour » à la fin des 12 derniers mois finis (X13). */
+  v_serie_eglise: Vue<{
+    indicateur_id: string
+    code: string
+    periode: string
+    rang: number
+    /** Null : aucun ministère n'a saisi. */
+    total: number | null
+    nb_saisis: number
+    nb_attendus: number
   }>
   /** Calculs de la fiche : taux, moyenne, différence, somme et évolution (L1). */
   v_calcul: Vue<{

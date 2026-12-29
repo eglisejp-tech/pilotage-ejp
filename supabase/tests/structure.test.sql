@@ -77,13 +77,15 @@ select views_are('public', array[
   'v_ma_declaration', 'v_personnes', 'v_journal_intervenant',
   -- étape 4 bis (L2, T68)
   'v_evenements_mois',
+  -- étape 4 bis (L4, T82)
+  'v_stock_mois', 'v_serie_eglise',
   -- étape 8 (T72)
   'v_ministere_modele',
   -- étape 8 (T74)
   'v_ministeres_supprimables', 'v_comptes_jamais_actives',
   -- étape 8 (T78, lot 1)
   'v_evenement_mention'
-]::name[], 'public contient les 40 vues de lecture (18 des étapes 1 à 3, 13 de l''étape 4, 1 de l''étape 5, 7 de l''étape 8, 1 de l''étape 4 bis), rien de plus');
+]::name[], 'public contient les 42 vues de lecture (18 des étapes 1 à 3, 13 de l''étape 4, 1 de l''étape 5, 7 de l''étape 8, 3 de l''étape 4 bis), rien de plus');
 select is_empty($$
   select c.relname from pg_class c
    where c.relnamespace = 'public'::regnamespace and c.relkind in ('m', 'p', 'f')

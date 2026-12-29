@@ -132,6 +132,8 @@ export interface LigneIndicateurFiche {
   detailSignale: boolean
   somme: SommeFiche | null
   moisEnCours: MoisEnCoursFiche | null
+  /** Sessions lues dans les dimanches (X14) : dernier mois fini, puis mois en cours. Vide : rien. */
+  sessions: string[]
   sensible: DetailSensible | null
   aides: AidesLigne
 }

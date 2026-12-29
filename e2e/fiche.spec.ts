@@ -40,6 +40,7 @@ const TOUS: Ecran[] = [
   { profil: 'admin_eglise' },
   { ecran: 'fiche-vide', profil: 'berger' },
   { ecran: 'fiche-vide', profil: 'ministere' },
+  { ecran: 'fiche-reference', profil: 'ministere' },
   { ecran: 'fiche-erreur-bloc', profil: 'berger' },
   { ecran: 'fiche-erreur-points', profil: 'berger' },
   { ecran: 'fiche-erreur-details', profil: 'berger' },
@@ -68,6 +69,17 @@ test.describe('fiche 04 lue par le berger (aperçu)', () => {
     await expect(page.locator('mark')).toHaveText('Un point attend une décision')
     await expect(page.getByText('Mis à jour il y a 3 jours')).toBeVisible()
     await expect(page.getByText('11 sur 14 actifs')).toBeVisible()
+  })
+
+  test('sessions lues dans les dimanches, et la ligne de l’église de MDS (T82)', async ({
+    page,
+  }) => {
+    await ouvrir(page, { ecran: 'fiche-reference', profil: 'ministere' })
+    await expect(
+      page.getByText('Sessions réalisées en septembre : 3 (3 dimanches saisis sur 4)'),
+    ).toBeVisible()
+    await expect(page.getByText('Octobre en cours : 1 session')).toBeVisible()
+    await expect(page.getByText("STARs actifs de l'église")).toBeVisible()
   })
 
   test('un sensible à 2 s’affiche exact (P52), le mois en cours « en cours »', async ({ page }) => {

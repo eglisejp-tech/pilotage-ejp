@@ -62,6 +62,10 @@ function suivi(
     etat_valeur: derniereSaisie === null ? 'jamais_saisi' : 'saisi',
     attente_jours: attenteJours,
     retire_le: base.retire_le,
+    sessions_mois: null,
+    sessions_mois_saisis: null,
+    sessions_mois_attendus: null,
+    sessions_mois_en_cours: null,
   }
 }
 

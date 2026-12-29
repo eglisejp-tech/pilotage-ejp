@@ -26,8 +26,8 @@ interface Props {
  * dernière saisie sur la première ligne. Dessous, sous le libellé, sur toute la largeur, en petit
  * et en gris (proposition 17, T69) : l'état « à valider » en orange (texte visible ; le détail d'un
  * calcul suffit, sans bulle, T66 t202), l'explication d'une valeur non calculée, la somme de
- * l'année avec sa complétude et son aide, la valeur du mois en cours d'un indicateur du mois,
- * puis, pour un sensible, ses précisions et sa répartition repliée (P45 à P47).
+ * l'année avec sa complétude et son aide, la valeur du mois en cours d'un indicateur du mois, les
+ * sessions lues dans les dimanches (L4), puis, pour un sensible, ses précisions et sa répartition repliée (P45 à P47).
  */
 export function LigneIndicateurFiche({ ligne }: Props) {
   const { aides } = ligne
@@ -45,6 +45,7 @@ export function LigneIndicateurFiche({ ligne }: Props) {
     explication !== null ||
     ligne.somme !== null ||
     ligne.moisEnCours !== null ||
+    ligne.sessions.length > 0 ||
     (ligne.sensible !== null && (ligne.sensible.precisions.length > 0 || repartitions !== null))
   return (
     <li className="border-b border-filet py-3">
@@ -89,6 +90,9 @@ export function LigneIndicateurFiche({ ligne }: Props) {
             </p>
           ) : null}
           {ligne.moisEnCours !== null ? <p>{ligne.moisEnCours.texte}</p> : null}
+          {ligne.sessions.map((phrase) => (
+            <p key={phrase}>{phrase}</p>
+          ))}
           {ligne.sensible?.precisions.map((precision) => (
             <PrecisionSensible key={precision.mois} precision={precision} />
           ))}
