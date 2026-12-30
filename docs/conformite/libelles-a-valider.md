@@ -249,6 +249,8 @@ Les dix ministères visés sont ceux dont la fiche donne à un chiffre commun le
 
 Question de la relecture : la « présence au culte » est celle de l'équipe d'Intégration (« Équipe présente au culte »). Cela vous convient-il ?
 
+Réponse du ministère (point créé sur le site, 29 décembre 2026) : la présence aux cultes manque à ses chiffres du dimanche. « Présence au culte EJP » s'ajoute (T83). Définition à confirmer : « Toutes les personnes présentes au culte EJP de ce dimanche, STARs et enfants compris. Une personne compte une fois. »
+
 **Remarques du ministère :**
 
 ## 2. Coordination
